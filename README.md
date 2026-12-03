@@ -58,12 +58,6 @@ Elke situatie heeft meerdere vraagvarianten (component, hoek of kracht gevraagd)
 
 F<sub>z</sub> (zwaartekracht), F<sub>s</sub> (spankracht), F<sub>n</sub> (normaalkracht), F<sub>w</sub> (wrijvingskracht), F<sub>res</sub>, F<sub>mpz</sub>, F<sub>el</sub>, F<sub>L</sub>. Gebruikt worden g = 9,81 N/kg en de BINAS-waarden voor AE, lichtjaar, elementaire lading en de massa's van proton en elektron.
 
-## Een nieuwe versie online zetten
-
-1. Ga naar https://github.com/Koetsenruijter/krachten-ontbinden/upload/main.
-2. Sleep de nieuwe `index.html` erin en klik op **Commit changes**.
-3. Na een minuut is de site bijgewerkt. Vernieuw de pagina met Ctrl + F5.
-
 ## Aanpassen
 
 Alles staat in `index.html`. Elke situatie is één functie (`genLamp`, `genHelling`, …) met de vraagvarianten, de uitwerking, de foutpatronen en de tekening. In de lijst `SCEN` staat per situatie de naam en het niveau (`lvl: 1`, `2` of `3`). In `MIRSET` staat per situatie hoe hij gespiegeld mag worden.
