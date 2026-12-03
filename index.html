@@ -196,8 +196,9 @@ const C = {z:'#2f6fd6', s:'#d0342c', t:'#e07b00', n:'#7b3fbf', comp:'#1f8a4c', r
 const dir = a => ({x:Math.cos(rad(a)), y:-Math.sin(rad(a))});  // wiskundige hoek -> svg-eenheidsvector
 const mv = (p,d,l) => ({x:p.x+d.x*l, y:p.y+d.y*l});
 const lab = (m,s) => s ? `${m}<tspan baseline-shift="sub" font-size="0.72em">${s}</tspan>` : m;
+let HALO = '#fbfcfe';
 function txt(x,y,html,col='#1c2333',size=15,anchor='middle',extra=''){
-  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="600" ${extra}>${html}</text>`;
+  return `<text stroke="${HALO}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="600" ${extra}>${html}</text>`;
 }
 function line(p,q,col=C.grey,w=2,dash=''){
   return `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
@@ -293,13 +294,14 @@ function genOntbinden(not){
     o.known={Fx:['F'],Fy:['F'],alpha:['x','y'],F:['x','y'],alpha2:['F','x']}[v];
     o.ak={Fx:['x'],Fy:['y'],alpha:[],F:['F'],alpha2:[]}[v]; }
   o.draw = show => {
-    const O={x:80,y:260}, L=200, T=mv(O,dir(a),L);
-    let s = arrow({x:40,y:260},{x:385,y:260},'#444',{w:1.5,label:'x',off:{x:-4,y:12},ld:0}) + arrow({x:80,y:300},{x:80,y:20},'#444',{w:1.5,label:'y',off:{x:-12,y:6},ld:0});
+    const O={x:125,y:260}, L=200, T=mv(O,dir(a),L);
+    let s = arrow({x:85,y:260},{x:390,y:260},'#444',{w:1.5,label:'x',off:{x:-4,y:14},ld:0}) + arrow({x:125,y:300},{x:125,y:20},'#444',{w:1.5,label:'y',off:{x:-12,y:6},ld:0});
     const comp = show || VIS(o,show,'x') || VIS(o,show,'y');
     if (comp){
       const X=mv(O,dir(0),L*cos(a)), Y=mv(O,dir(90),L*sin(a));
       s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
-      s += arrow(O,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-30,y:16},ld:0}) + arrow(O,Y,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:-22,y:6},ld:0});
+      s += arrow(O,X,C.comp,{dash:true}) + arrow(O,Y,C.comp,{dash:true});
+      s += txt((O.x+X.x)/2,O.y+20,FV(o,show,'x',lab('F','x')),C.comp,14) + txt(O.x-10,(O.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,14,'end');
     }
     s += arrow(O,T,C.s,{w:3.5,label:FV(o,show,'F','F')});
     s += arc(O,46,0,a,'#c0392b',angLab(o),30);
@@ -472,7 +474,7 @@ function genSleep(not){
     if (VIS(o,show,'res')) s += arrow(bow,mv(bow,dir(0),2*lf*cos(a)),C.res,{w:3.5,label:FV(o,show,'res',lab('F','res')),off:{x:-40,y:-14},ld:0});
     if (show){
       s += line(X,T1,'#9aa',1.5,'3 4') + line(X,T2,'#9aa',1.5,'3 4');
-      s += arrow(bow,X,C.comp,{dash:true,label:FV(o,show,'par',lab('F','∥')),off:{x:14,y:14},ld:0});
+      s += arrow(bow,X,C.comp,{dash:true,label:FV(o,show,'par',lab('F','∥')),off:{x:44,y:30},ld:0});
     }
     if (show || v==='Fperp') s += arrow(X,T1,C.comp,{dash:true,label:v==='Fperp'?FV(o,show,'perp',lab('F','⊥')):'',off:{x:14,y:8},ld:0});
     s += arrow(bow,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-6,y:-6}}) + arrow(bow,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:-6,y:6}});
@@ -536,7 +538,7 @@ function genOpzij(not){
     }
     s += arrow(B,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:-12,y:0}});
     s += arrow(B,mv(B,dir(270),62),C.z,{label:FV(o,show,'z',lab('F','z'))});
-    s += arrow(B,mv(B,dir(0),Math.max(18,ft*k)),C.t,{label:FV(o,show,'t',lab('F','trek')),off:{x:22,y:16}});
+    { const lt=Math.max(18,ft*k); s += arrow(B,mv(B,dir(0),lt),C.t,{}) + txt(B.x+lt/2+18,B.y-14,FV(o,show,'t',lab('F','trek')),C.t,13,'start'); }
     return svgWrap(s);
   };
   return o;
@@ -587,16 +589,16 @@ function genHelling(not){
     const w = Math.min(330, 230/tan(a)), A={x:35,y:300}, B={x:35+w,y:300}, T={x:35+w,y:300-w*tan(a)};
     let s = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${T.x.toFixed(1)},${T.y.toFixed(1)}" fill="#efe6d6" stroke="#8a7350" stroke-width="2"/>`;
     s += arc(A,45,0,a,'#c0392b',angLab(o),18);
-    const sl = w/cos(a), Pc = mv(A,dir(a),sl*0.5), Cc = mv(Pc,dir(a+90),17);
+    const sl = w/cos(a), Pc = mv(A,dir(a),sl*0.62), Cc = mv(Pc,dir(a+90),17);
     s += `<g transform="translate(${Cc.x.toFixed(1)} ${Cc.y.toFixed(1)}) rotate(${-a})"><rect x="-26" y="-17" width="52" height="34" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/></g>`;
     const L=90, Tz=mv(Cc,dir(270),L), Tpar=mv(Cc,dir(180+a),L*sin(a)), Tperp=mv(Cc,dir(270+a),L*cos(a));
-    if (VIS(o,show,'par') && !show) s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-40,y:14}});
+    if (VIS(o,show,'par') && !show) s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}});
     if (show){
       s += line(Tpar,Tz,'#9aa',1.5,'3 4') + line(Tperp,Tz,'#9aa',1.5,'3 4');
-      s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-40,y:14}}) + arrow(Cc,Tperp,C.comp,{dash:true,label:FV(o,show,'perp',lab('F','z,⊥')),off:{x:40,y:4}});
+      s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}}) + arrow(Cc,Tperp,C.comp,{dash:true,label:FV(o,show,'perp',lab('F','z,⊥')),off:{x:40,y:4}});
       s += arc(Cc,34,270,270+a,'#c0392b','α',11);
     }
-    s += arrow(Cc,Tz,C.z,{label:FV(o,show,'z',lab('F','z')),off:{x:-50,y:-8},ld:0});
+    s += arrow(Cc,Tz,C.z,{}) + txt(Tz.x-8,Tz.y+14,FV(o,show,'z',lab('F','z')),C.z,13,'end');
     s += arrow(Cc,mv(Cc,dir(a+90),L*cos(a)),C.n,{label:FV(o,show,'n',lab('F','n'))});
     if (v==='Fw'||v==='alpha') s += arrow(Pc,mv(Pc,dir(a),Math.max(20,L*sin(a))),C.t,{label:FV(o,show,'w',lab('F','w')),off:{x:0,y:-10}});
     return svgWrap(s,400);
@@ -747,7 +749,7 @@ function genZweef(not){
       steps:[s1,s2,`${Fs} is de schuine zijde; ${Fz} ligt tegen α aan. CAS: cos α = ${Fz} / ${Fs}`, `${Fs} = ${Fz} / cos α = ${fmt(fz)} / cos ${a}° = <b>${fmt(fs)} N</b>`],
       errs:[e(fz*cos(a),MSG.mul), e(fz/sin(a),'Je hebt sin gebruikt. F<sub>z</sub> (verticaal) ligt tegen α aan: cos.'), e(m/cos(a),MSG.m), e(fz/Math.cos(a),MSG.rad), e(fz,'Dat is alleen de verticale component. De ketting hangt schuin, dus F<sub>s</sub> is groter.')]});
   } else {
-    const r = rint(50,100)/10, vv = Math.sqrt(fm*r/m);
+    const r = rint(50,100)/10, vv = Math.sqrt(fm*r/m); o.r = r; o.m = m;
     Object.assign(o,{given:[['m',m+' kg'],['α',a+'°'],['r (straal cirkel)',num(r)+' m']], ask:'Bereken de snelheid v van het stoeltje.', sym:'v', unit:'m/s', ans:vv,
       steps:[s1,s2,s3,`TOA: ${F('mpz')} = ${Fz} · tan α = ${fmt(fz)} · tan ${a}° = ${fmt(fm)} N`,
         `${F('mpz')} = m · v² / r &nbsp;→&nbsp; v = √(${F('mpz')} · r / m) = √(${fmt(fm)} · ${num(r)} / ${m}) = <b>${fmt(vv)} m/s</b>`],
@@ -773,6 +775,7 @@ function genZweef(not){
       s += arrow(S,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:44,y:4},ld:0}) + arrow(S,X,C.comp,{dash:true,label:FV(o,show,'mpz',lab('F','mpz')),off:{x:-4,y:20},ld:0});
     }
     s += arrow(S,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:34,y:-4}}) + arrow(S,mv(S,dir(270),58),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    if (o.r){ const yr=S.y+46; s += line({x:105,y:yr},{x:S.x,y:yr},'#555',1.5) + line({x:105,y:yr-5},{x:105,y:yr+5},'#555',1.5) + line({x:S.x,y:yr-5},{x:S.x,y:yr+5},'#555',1.5) + txt((105+S.x)/2-10,yr+14,`r = ${num(o.r)} m`,'#555',13); s += txt(S.x+22,S.y+2,`m = ${o.m} kg`,'#2f5bd3',13,'start'); }
     s += txt(200,312,'middelpunt van de cirkel = de paal','#8a93a3',12);
     return svgWrap(s);
   };
@@ -784,7 +787,7 @@ function genLading(not){
   const v = pickVar(['Fel','alpha','Fs'], not);
   const mg = rint(5,40)/10, m = mg/1000, a = rint(5,30), fz = m*G*1000, fe = fz*tan(a), fs = fz/cos(a); // krachten in mN
   const o = {v, a, showA:true, title:'Twee geladen balletjes (elektrische kracht)',
-    intro:`Twee even zware balletjes met dezelfde soort lading hangen aan dunne draadjes aan hetzelfde punt. Ze stoten elkaar af en hangen stil. Elk draadje maakt een hoek α met de verticaal. De elektrische kracht ${F('el')} werkt horizontaal.`};
+    intro:`Twee even zware balletjes met dezelfde soort lading hangen aan dunne draadjes aan hetzelfde punt. Ze stoten elkaar af en hangen stil. Elk draadje maakt een hoek α met de verticaal (de hoek tussen de draadjes is dus 2α). De elektrische kracht ${F('el')} werkt horizontaal.`};
   const s1 = `${Fz} = m · g = ${num(mg)}·10<sup>−3</sup> · 9,81 = ${fmt(fz/1000)} N = ${fmt(fz)} mN`;
   const s2 = `Het balletje hangt stil: ontbind ${Fs}. De verticale component is gelijk aan ${Fz}, de horizontale component is gelijk aan ${F('el')} (tegengesteld gericht).`;
   if (v==='Fel'){
@@ -811,7 +814,7 @@ function genLading(not){
   o.draw = show => {
     const P={x:180,y:40}, L=150, R=mv(P,dir(270+a),L), Lb=mv(P,dir(270-a),L);
     let s = ceiling(100,260,40) + line(P,{x:P.x,y:P.y+130},'#aab',1.5,'4 4') + line(P,R,'#777',1.5) + line(P,Lb,'#777',1.5);
-    s += arc(P,70,270,270+a,'#c0392b','',0) + arc(P,70,270-a,270,'#c0392b','',0) + txt(P.x+30,P.y+62,angLab(o),'#c0392b',14,'start') + txt(P.x-30,P.y+62,'α','#c0392b',14,'end');
+    { const q=mv(P,dir(270+a/2),70); s += arc(P,70,270,270+a,'#c0392b','',0) + txt(q.x+14+70*sin(a/2),q.y+4,angLab(o),'#c0392b',14,'start'); }
     for (const B of [R,Lb]) s += `<circle cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="11" fill="#ffd9a0" stroke="#b5651d" stroke-width="2"/>` + txt(B.x,B.y+1,'+','#b5651d',14);
     const k=80/fz, Ts=mv(R,dir(90+a),fs*k);
     if (show){
@@ -919,7 +922,7 @@ function genKwik(not){
   o.hint = 'Zelfde idee als de zweefmolen: de normaalkracht staat loodrecht op het oppervlak. Verticaal: F<sub>n,y</sub> = F<sub>z</sub>. Horizontaal: F<sub>n,x</sub> = F<sub>mpz</sub>. Daaruit volgt tan α = v² / (g·r). Daarna: v → T → toerental.';
   o.insight = 'Omdat tan α = ω²·r/g evenredig is met r, is de helling overal precies goed voor een parabool. Daarom is de kwikspiegel vanzelf een perfecte parabolische spiegel, en bepaalt het toerental de brandpuntsafstand.';
   o.draw = show => {
-    const cx=200, by=230, R=160, k=tan(a)/(2*R), ys = x => by - k*x*x;
+    const cx=180, by=230, R=160, k=tan(a)/(2*R), ys = x => by - k*x*x;
     let d=''; for (let x=-R;x<=R;x+=4) d += (x===-R?'M':'L') + (cx+x).toFixed(1) + ' ' + ys(x).toFixed(1) + ' ';
     let s = `<path d="${d} L ${cx+R} ${by+30} L ${cx-R} ${by+30} Z" fill="#cfd5dd" stroke="#556" stroke-width="2"/>`;
     s += `<rect x="${cx-25}" y="${by+30}" width="50" height="45" fill="#aab3bf"/>` + line({x:cx,y:40},{x:cx,y:305},'#555',1.5,'6 4') + txt(cx,314,'as','#555',12);
@@ -970,6 +973,7 @@ function genParallax(not){
   o.hint = 'Drie stappen: (1) boogseconden ↔ graden met 3600, (2) tan p = AE / d, (3) eenheden goed omrekenen (m ↔ lj). Zet je rekenmachine op DEG.';
   o.insight = 'Zelfs de dichtstbijzijnde ster (Proxima Centauri, 4,2 lj) heeft een parallax van maar 0,77″. Dat is de hoek waaronder je een euromunt ziet op ongeveer 6 km afstand!';
   o.draw = show => {
+    HALO = '#0f1830';
     const S={x:200,y:262}, St={x:200,y:42}, E1={x:85,y:262}, E2={x:315,y:262};
     let s = `<rect width="400" height="320" fill="#0f1830"/>`;
     s += `<ellipse cx="200" cy="262" rx="115" ry="30" fill="none" stroke="#5d6f99" stroke-dasharray="4 4"/>`;
@@ -983,6 +987,7 @@ function genParallax(not){
     s += txt(184,150, v==='p' ? 'd' : 'd = ?','#ffcf40',14,'end');
     if (show) s += `<path d="M 200 ${S.y-30} L 230 ${S.y-30} L 230 ${S.y}" fill="none" stroke="#ccc" stroke-width="1"/>`;
     s += txt(200,312,'(sterk overdreven, niet op schaal)','#8a93a3',12);
+    HALO = '#fbfcfe';
     return svgWrap(s);
   };
   return o;
@@ -1225,7 +1230,7 @@ function render(){
   $('qTitle').textContent = o.title;
   $('qIntro').innerHTML = o.intro; $('qIntro').style.display = o.intro ? '' : 'none';
   $('qGiven').innerHTML = '<li style="background:none;border:none;padding-left:0;color:var(--muted)">Gegeven:</li>' + o.given.map(([k,v]) => `<li>${k} = ${v}</li>`).join('');
-  $('qGiven').style.display = curScen.lvl===1 ? 'none' : '';
+  $('qGiven').style.display = curScen.lvl<3 ? 'none' : '';
   $('qAsk').innerHTML = 'Gevraagd: ' + o.ask;
   $('qSym').innerHTML = o.sym;
   $('qUnit').innerHTML = o.unit;
