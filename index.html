@@ -4,150 +4,164 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoeken en componenten – oefenen met sin, cos en tan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f3f5f9; --card:#ffffff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ea;
-  --acc:#2f5bd3; --acc2:#e8eefc; --good:#1f8a4c; --goodbg:#e6f5ec; --bad:#c0392b; --badbg:#fbeaea;
-  --warn:#9a6700; --warnbg:#fff6dd; --deep:#7b3fbf; --deepbg:#f1e9fb;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header{background:#1c2333;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
-header h1{font-size:20px;margin:0;font-weight:650;flex:1 1 auto}
-.score{display:flex;gap:10px;font-size:14px}
-.score span{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
-.score b{font-variant-numeric:tabular-nums}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none;color:var(--muted)}
-.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
-.chip.deep.on{background:var(--deepbg);border-color:var(--deep);color:var(--deep)}
-.chip.all{font-weight:600}
-.lvl{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;padding:8px 16px;border-radius:10px}
-.lvl.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.lvl.l3.on{background:var(--deep);border-color:var(--deep)}
-details.sitsel{margin:-4px 0 14px}
-details.sitsel summary{cursor:pointer;font-size:14px;color:var(--muted)}
-details.sitsel .bar{margin:8px 0 0}
-.toggle{display:flex;align-items:center;gap:8px;background:var(--deepbg);border:1px solid #d7c4f0;color:var(--deep);padding:5px 12px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
-.toggle input{width:17px;height:17px;accent-color:var(--deep);margin:0}
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f2,#121519);--panel:light-dark(#ffffff,#1c2127);--ink:light-dark(#18212d,#e6e9ed);--muted:light-dark(#566170,#9ba6b3);--line:light-dark(#d5dae0,#313942);
+--blue:light-dark(#1f4e9c,#86b4ff);--red:light-dark(#c62d2d,#ff7b72);--btn:light-dark(#edf0f4,#262d35);
+--good:light-dark(#e3f4ec,#173226);--goodi:light-dark(#0e6b4a,#7fe0b2);--ok:light-dark(#fdf1dc,#33290f);--oki:light-dark(#8a5600,#f3c46b);--bad:light-dark(#fbe5e3,#3a1a18);--badi:light-dark(#a8261f,#ff9c94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,34px) max(4vw,12px) 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.ctrl,.actions,.levels,.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary,.lvl.on{background:var(--blue);color:light-dark(#fff,#0c1522);border-color:transparent;font-weight:700}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.levels{margin-bottom:6px}
+details.sitsel{margin:0 0 14px}
+details.sitsel summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--muted)}
+details.sitsel summary::before{content:'▸';margin-right:6px}
+details.sitsel[open] summary::before{content:'▾'}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:3px 12px;font-size:14px;cursor:pointer;user-select:none;color:var(--muted)}
+.chip.on{background:var(--blue);border-color:transparent;color:light-dark(#fff,#0c1522)}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;cursor:pointer;user-select:none}
+.chk input{width:20px;height:20px;accent-color:#11805a;margin:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media (max-width:860px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
-.tag.deep{color:var(--deep)}
-h2{margin:0 0 8px;font-size:21px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:clamp(18px,2.3vw,22px);margin:0 0 8px;line-height:1.3}
+.tag{font-size:13px;color:var(--muted);margin-bottom:2px}
 .intro{margin:0 0 12px}
-.given{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
-.given li{background:#f4f6fa;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:15px}
-.ask{font-weight:650;background:#fffbea;border-left:4px solid #e0b100;padding:8px 12px;border-radius:6px;margin-bottom:14px}
-.answer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.answer label{font-weight:650;font-size:18px}
-.answer input{font-size:18px;padding:8px 10px;width:170px;border:2px solid var(--line);border-radius:8px}
-.answer input:focus{outline:none;border-color:var(--acc)}
-.answer .unit{font-size:18px;color:var(--muted)}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 16px;font-weight:600}
-button.ghost{background:#fff;color:var(--acc)}
-button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:8px 4px;font-weight:400}
-button:disabled{opacity:.45;cursor:default}
-.hintline{font-size:13px;color:var(--muted);margin-top:8px}
-.msg{font-size:14px;color:var(--bad);margin-top:6px;min-height:1em}
-svg.fig{width:100%;height:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:10px}
-.figcap{font-size:13px;color:var(--muted);margin-top:6px}
-#feedback{margin-top:16px}
-.banner{padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:12px}
-.banner.good{background:var(--goodbg);color:var(--good)}
-.banner.bad{background:var(--badbg);color:var(--bad)}
-.banner small{display:block;font-weight:400;color:var(--ink);margin-top:2px}
-.diag{background:var(--warnbg);border:1px solid #f0d58c;color:#5a4300;padding:10px 12px;border-radius:10px;margin-bottom:12px}
-.diag b{color:var(--warn)}
+.given{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.given li{background:var(--btn);border-radius:99px;padding:2px 12px;font-size:15px}
+.ask{font-weight:700;background:var(--ok);color:var(--ink);padding:10px 12px;border-radius:10px;margin-bottom:14px}
+.answer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:19px}
+.answer input{font:17px "Atkinson Hyperlegible",system-ui,sans-serif;width:9em;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.answer .unit{color:var(--muted)}
+.answer button{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.actions{margin-top:10px}
+.msg{color:var(--red);font-weight:700;margin:8px 0 0;min-height:1.2em;font-size:15px}
+.fig{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
+.figcap{font-size:14px;color:var(--muted);margin:2px 0 0}
+#feedback{margin-top:8px}
+.verdict{border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0 12px}
+.verdict.good{background:var(--good);color:var(--goodi)}.verdict.bad{background:var(--bad);color:var(--badi)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:2px;font-size:15px}
+.diag{background:var(--ok);color:var(--ink);padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.diag b{color:var(--oki)}
 h3{font-size:16px;margin:14px 0 6px}
 ol.steps{margin:0;padding-left:22px}
-ol.steps li{margin:4px 0}
-.help{background:#f4f6fa;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
-.help ol{margin:4px 0 0;padding-left:20px}
-.next{background:#eef3ff;border:1px solid #cfdaf8;border-radius:10px;padding:10px 14px}
-.next ul{margin:4px 0 0;padding-left:20px}
+ol.steps li{margin:5px 0}
+.help{background:var(--btn);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+.help ol,.next ul{margin:4px 0 0;padding-left:20px}
+.next{background:var(--btn);border-radius:10px;padding:10px 14px}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-details.cheat{margin-top:16px}
-details.cheat summary{cursor:pointer;font-weight:650;color:var(--acc)}
-.cheatgrid{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;margin-top:10px}
-@media (max-width:560px){.cheatgrid{grid-template-columns:1fr}}
-.sos{font-size:15px}
+#uitlegTop{margin-bottom:16px}
+#uitlegTop h2{font-size:18px;margin:0 0 6px}
+#uitlegTop ol,#uitlegTop ul{margin:0 0 10px;padding-left:22px}
+.small{font-size:14px;color:var(--muted);margin:4px 0 8px}
+.sosgrid{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:center;margin:4px 0 10px}
+@media (max-width:560px){.sosgrid{grid-template-columns:minmax(0,1fr)}}
+.sos{font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:17px}
 .sos div{margin:3px 0}
-.sos b{display:inline-block;width:46px;color:var(--acc)}
-sub,sup{font-size:.72em}
-.foot{font-size:12px;color:var(--muted);margin-top:20px;text-align:center}
+.sos b{display:inline-block;width:48px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--blue)}
+sub,sup{font-size:.7em}
+#tally{color:var(--muted);font-size:14px;margin:16px 2px 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-  <h1>Hoeken en componenten <span style="opacity:.7;font-weight:400">· oefenen met sin, cos en tan</span></h1>
-  <div class="score">
-    <span>Goed: <b id="sGood">0</b> / <b id="sTot">0</b></span>
-    <span>Reeks: <b id="sStreak">0</b></span>
-    <span>Beste reeks: <b id="sBest">0</b></span>
+  <div>
+    <h1>Hoeken en componenten</h1>
+    <p>Oefen met sinus, cosinus en tangens: bereken krachtcomponenten en hoeken in verschillende natuurkundige situaties.</p>
+  </div>
+  <div class="ctrl">
+    <button id="btnNew" class="primary">Nieuwe opdracht</button>
+    <button id="uitlegBtn" aria-expanded="false" aria-controls="uitlegTop">Uitleg</button>
   </div>
 </header>
+<div class="levels" id="levels"></div>
+<details class="sitsel"><summary>Situaties kiezen</summary><div class="chips" id="chips"></div></details>
 
-<main>
-  <div class="bar" id="levels"></div>
-  <details class="sitsel"><summary>Situaties kiezen</summary><div class="bar" id="chips"></div></details>
-
-  <div class="grid">
-    <section class="card">
-      <div class="tag" id="qTag"></div>
-      <h2 id="qTitle"></h2>
-      <p class="intro" id="qIntro"></p>
-      <ul class="given" id="qGiven"></ul>
-      <div class="ask" id="qAsk"></div>
-      <form class="answer" id="ansForm" autocomplete="off">
-        <label for="ans" id="qSym"></label><span style="font-size:18px">=</span>
-        <input id="ans" type="text" inputmode="decimal" placeholder="jouw antwoord">
-        <span class="unit" id="qUnit"></span>
-        <button type="submit" id="btnCheck">Controleer</button>
-        <button type="button" class="ghost" id="btnHelp">Stappenplan</button>
-        <button type="button" class="link" id="btnSkip">Opgave overslaan</button>
-      </form>
-      <div class="msg" id="msg"></div>
-      <div id="help"></div>
-      <div class="hintline">Decimalen met komma of punt. Grote/kleine getallen mag je typen als <i>3,2·10^5</i>, <i>3,2*10^5</i> of <i>3,2e5</i>. Rekenmachine op <b>DEG</b>. g = 9,81 N/kg.</div>
-      <div id="feedback"></div>
-    </section>
-
-    <section class="card">
-      <div id="fig"></div>
-      <div class="figcap" id="figcap"></div>
-      <details class="cheat">
-        <summary>Spiekbriefje: SOS CAS TOA</summary>
-        <div class="cheatgrid">
-          <svg viewBox="0 0 200 140" width="200">
-            <polygon points="20,120 180,120 180,25" fill="#eef3ff" stroke="#2f5bd3" stroke-width="2"/>
-            <rect x="168" y="108" width="12" height="12" fill="none" stroke="#2f5bd3"/>
-            <path d="M 60 120 A 40 40 0 0 0 57 104" fill="none" stroke="#c0392b" stroke-width="2"/>
-            <text x="64" y="114" font-size="14" fill="#c0392b">α</text>
-            <text x="100" y="136" font-size="12" text-anchor="middle">aanliggend (A)</text>
-            <text x="186" y="78" font-size="12" transform="rotate(90 186 78)" text-anchor="middle">overstaand (O)</text>
-            <text x="88" y="62" font-size="12" transform="rotate(-30 88 62)" text-anchor="middle">schuin (S)</text>
-          </svg>
-          <div class="sos">
-            <div><b>SOS</b> sin α = O / S</div>
-            <div><b>CAS</b> cos α = A / S</div>
-            <div><b>TOA</b> tan α = O / A</div>
-            <div style="margin-top:8px;font-size:14px;color:var(--muted)">
-              1. Teken de krachten en de componenten.<br>
-              2. Zoek de rechthoekige driehoek. De kracht zelf is altijd de <b style="width:auto;color:inherit">schuine zijde</b> (de grootste).<br>
-              3. Zit de component tegen de hoek aan (A) of ertegenover (O)?<br>
-              4. Kies sin, cos of tan, schrijf de formule op en vul pas daarna in.<br>
-              5. Hoek gevraagd? Gebruik sin⁻¹, cos⁻¹ of tan⁻¹.
-            </div>
-          </div>
-        </div>
-      </details>
-    </section>
+<section id="uitlegTop" class="card" hidden>
+  <h2>Zo werkt het</h2>
+  <ol>
+    <li>Kies een niveau. <b>Basis</b>: alleen krachten en hoeken. <b>Toegepast</b>: natuurkundige situaties. <b>Verdieping</b>: moeilijkere situaties voor 6 vwo.</li>
+    <li>Bekijk de tekening. Gegeven krachten staan erbij met hun grootte, wat gevraagd wordt staat er als <b>= ?</b>.</li>
+    <li>Reken het antwoord uit, vul het in en klik op <b>Controleer</b> (of druk op Enter). Je ziet daarna altijd de uitwerking, of je antwoord nu goed of fout is.</li>
+    <li>Kom je er niet uit? Gebruik <b>Stappenplan</b>, of zet <b>Constructie tonen</b> aan: dan zie je de componenten en de rechthoekige driehoek.</li>
+  </ol>
+  <h2>SOS CAS TOA</h2>
+  <div class="sosgrid">
+    <svg viewBox="0 0 200 140" width="200" role="img" aria-label="Rechthoekige driehoek met schuine, aanliggende en overstaande zijde">
+      <rect width="200" height="140" rx="8" fill="#fff"/>
+      <polygon points="20,120 180,120 180,25" fill="#eef3fb" stroke="#1f4e9c" stroke-width="2"/>
+      <rect x="168" y="108" width="12" height="12" fill="none" stroke="#1f4e9c"/>
+      <path d="M 60 120 A 40 40 0 0 0 57 104" fill="none" stroke="#c62d2d" stroke-width="2"/>
+      <text x="64" y="114" font-size="14" fill="#c62d2d">α</text>
+      <text x="100" y="136" font-size="12" text-anchor="middle" fill="#18212d">aanliggend (A)</text>
+      <text x="186" y="78" font-size="12" transform="rotate(90 186 78)" text-anchor="middle" fill="#18212d">overstaand (O)</text>
+      <text x="88" y="62" font-size="12" transform="rotate(-30 88 62)" text-anchor="middle" fill="#18212d">schuin (S)</text>
+    </svg>
+    <div class="sos">
+      <div><b>SOS</b> sin α = O / S</div>
+      <div><b>CAS</b> cos α = A / S</div>
+      <div><b>TOA</b> tan α = O / A</div>
+    </div>
   </div>
-  <div class="foot">Antwoorden worden goed gerekend als ze binnen 2% van het juiste antwoord liggen (hoeken: binnen 1°).</div>
-</main>
+  <h2>Stappenplan</h2>
+  <ol>
+    <li>Welke kracht is de <b>schuine zijde</b>? Dat is altijd de kracht zelf, nooit een component.</li>
+    <li>Zoek de rechthoekige driehoek met de hoek die je kent of zoekt.</li>
+    <li>Ligt de component <b>tegen</b> de hoek aan (aanliggend) of <b>tegenover</b> de hoek (overstaand)?</li>
+    <li>Kies sin, cos of tan. Schrijf de formule op en vul pas daarna in. Zoek je een hoek? Gebruik sin⁻¹, cos⁻¹ of tan⁻¹.</li>
+  </ol>
+  <h2>Antwoord invullen</h2>
+  <ul>
+    <li>Decimalen met een komma of een punt. Grote of kleine getallen mag je typen als 3,2·10^5, 3,2*10^5 of 3,2e5.</li>
+    <li>Zet je rekenmachine op <b>DEG</b> (graden). Gebruik g = 9,81 N/kg.</li>
+    <li>Je antwoord is goed als het minder dan 2% afwijkt; bij een hoek mag het 1° schelen.</li>
+  </ul>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <div class="tag" id="qTag"></div>
+    <h2 id="qTitle"></h2>
+    <p class="intro" id="qIntro"></p>
+    <ul class="given" id="qGiven"></ul>
+    <div class="ask" id="qAsk"></div>
+    <form class="answer" id="ansForm" autocomplete="off">
+      <label for="ans" id="qSym"></label><span>=</span>
+      <input id="ans" type="text" inputmode="decimal" placeholder="jouw antwoord">
+      <span class="unit" id="qUnit"></span>
+      <button type="submit" id="btnCheck" class="primary">Controleer</button>
+    </form>
+    <div class="actions">
+      <button type="button" id="btnHelp">Stappenplan</button>
+      <button type="button" id="btnSkip">Opgave overslaan</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div id="help"></div>
+    <div id="feedback"></div>
+  </section>
+  <section class="card">
+    <div id="fig"></div>
+    <label class="chk"><input type="checkbox" id="chkConstr"> Constructie tonen</label>
+    <p class="figcap" id="figcap"></p>
+  </section>
+</div>
+<p id="tally">Goed: <b id="sGood">0</b> van <b id="sTot">0</b> &nbsp;·&nbsp; reeks: <b id="sStreak">0</b> &nbsp;·&nbsp; beste reeks: <b id="sBest">0</b></p>
+</div>
+
 
 <script>
 "use strict";
@@ -197,7 +211,10 @@ const dir = a => ({x:Math.cos(rad(a)), y:-Math.sin(rad(a))});  // wiskundige hoe
 const mv = (p,d,l) => ({x:p.x+d.x*l, y:p.y+d.y*l});
 const lab = (m,s) => s ? `${m}<tspan baseline-shift="sub" font-size="0.72em">${s}</tspan>` : m;
 let HALO = '#fbfcfe';
+let LBL = [];   // geschatte kaders van labels in de huidige tekening
 function txt(x,y,html,col='#1c2333',size=15,anchor='middle',extra=''){
+  { const n = String(html).replace(/<[^>]+>/g,'').length, w = n*size*0.6, h = size*1.25;
+    const x0 = anchor==='start' ? x : anchor==='end' ? x-w : x-w/2; LBL.push({x:x0,y:y-h/2,w,h}); }
   return `<text stroke="${HALO}" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="600" ${extra}>${html}</text>`;
 }
 function line(p,q,col=C.grey,w=2,dash=''){
@@ -226,15 +243,54 @@ function ceiling(x1,x2,y){
   for(let x=x1;x<x2;x+=14) s+=`<line x1="${x}" y1="${y}" x2="${x+10}" y2="${y-10}" stroke="#999" stroke-width="1.5"/>`;
   return s;
 }
-const svgWrap = (inner,h=320) => `<svg class="fig" viewBox="0 0 400 ${h}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial,sans-serif">${inner}</svg>`;
-const angLab = (o,sym='α',val) => (o.showA ? `${sym} = ${num(val==null?o.a:val)}°` : `${sym} = ?`);
+let MIR = null;   // {mx, my}: tekening spiegelen (links-rechts / boven-onder); teksten blijven leesbaar
+function svgWrap(inner, h=320, extra=''){
+  LBL = [];
+  if (MIR && (MIR.mx || MIR.my)){
+    const mx = MIR.mx, my = MIR.my;
+    inner = inner.replace(/<text ([^>]*?)x="([-\d.]+)" y="([-\d.]+)"([^>]*?)text-anchor="(\w+)"/g, (m,pre,x,y,mid,anc) => {
+      const na = mx ? (anc==='start' ? 'end' : anc==='end' ? 'start' : anc) : anc;
+      return `<text ${pre}transform="matrix(${mx?-1:1} 0 0 ${my?-1:1} ${mx?2*x:0} ${my?2*y:0})" x="${x}" y="${y}"${mid}text-anchor="${na}"`;
+    });
+    inner = `<g transform="matrix(${mx?-1:1} 0 0 ${my?-1:1} ${mx?400:0} ${my?h:0})">${inner}</g>`;
+  }
+  return `<svg class="fig" viewBox="0 0 400 ${h}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial,sans-serif">${inner}${extra}</svg>`;
+}
+const angLab = (o,sym='α',val) => (o.showA ? `${sym} = ${num(val==null?o.a:val)}°` : (o.isAngle ? `${sym} = ?` : sym));
 const fmtS = x => fmt(x).replace('<sup>','<tspan baseline-shift="super" font-size="0.7em">').replace('</sup>','</tspan>');
 // label met grootte: gegeven -> waarde, gevraagd -> ?, na antwoorden -> alles
 function FV(o,show,key,html){
   const k = o.vals && o.vals[key]; if (!k) return html;
-  if (show || (o.known||[]).includes(key)) return `${html} = ${fmtS(k[0])} ${k[1]}`;
+  if (show===true || (o.known||[]).includes(key)) return `${html} = ${fmtS(k[0])} ${k[1]}`;
   if ((o.ak||[]).includes(key)) return `${html} = ?`;
   return html;
+}
+// constructie: rechthoekige driehoek met hoek (V), rechte hoek (Rt) en schuine-zijde-eind (H)
+function triC(V,Rt,H,opt={}){
+  const g = {x:(V.x+Rt.x+H.x)/3, y:(V.y+Rt.y+H.y)/3}, col='#b26a00';
+  const ovl = b => LBL.reduce((t,q) => t + Math.max(0,Math.min(b.x+b.w,q.x+q.w)-Math.max(b.x,q.x))*Math.max(0,Math.min(b.y+b.h,q.y+q.h)-Math.max(b.y,q.y)), 0);
+  const side = (P,Q,t) => {
+    const m={x:(P.x+Q.x)/2,y:(P.y+Q.y)/2}, L=Math.hypot(Q.x-P.x,Q.y-P.y)||1, ux=(Q.x-P.x)/L, uy=(Q.y-P.y)/L;
+    let nx=-uy, ny=ux; if ((m.x-g.x)*nx+(m.y-g.y)*ny < 0){ nx=-nx; ny=-ny; }
+    const cands=[];
+    for (const d of [13,22,32,44]) for (const t2 of [0,-0.2,0.2,-0.35,0.35,-0.5,0.5]) cands.push({x:m.x+nx*d+ux*L*t2, y:m.y+ny*d+uy*L*t2});
+    for (const d of [12,22,32]) for (const t2 of [0,-0.2,0.2,-0.35,0.35]) cands.push({x:m.x-nx*d+ux*L*t2, y:m.y-ny*d+uy*L*t2});
+    const inb = c => c.x>8 && c.x<392 && c.y>10 && c.y<310;
+    let c = cands.find(c => inb(c) && ovl({x:c.x-9,y:c.y-12,w:18,h:24})===0);
+    if (!c) c = cands.filter(inb).sort((p,q) => ovl({x:p.x-8,y:p.y-10,w:16,h:20}) - ovl({x:q.x-8,y:q.y-10,w:16,h:20}))[0] || cands[0];
+    return txt(c.x, c.y, t, col, 14);
+  };
+  const u1={x:V.x-Rt.x,y:V.y-Rt.y}, u2={x:H.x-Rt.x,y:H.y-Rt.y}, l1=Math.hypot(u1.x,u1.y)||1, l2=Math.hypot(u2.x,u2.y)||1, q=Math.min(9,l1/3,l2/3);
+  const a1={x:Rt.x+u1.x/l1*q,y:Rt.y+u1.y/l1*q}, a2={x:Rt.x+u2.x/l2*q,y:Rt.y+u2.y/l2*q};
+  let s = `<path d="M ${a1.x.toFixed(1)} ${a1.y.toFixed(1)} L ${(a1.x+a2.x-Rt.x).toFixed(1)} ${(a1.y+a2.y-Rt.y).toFixed(1)} L ${a2.x.toFixed(1)} ${a2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+  if (opt.arc){
+    const ang = (p,q) => deg(Math.atan2(-(q.y-p.y), q.x-p.x));
+    let b1 = ang(V,Rt), b2 = ang(V,H); if (b2 < b1) [b1,b2] = [b2,b1]; if (b2-b1 > 180){ const t=b1; b1=b2; b2=t+360; }
+    const r = Math.min(24, l1*0.4+6); s += arc(V, r, b1, b2, '#c0392b', '', 0);
+    if (opt.arc!==true){ const mm = mv(V, dir((b1+b2)/2), r+10); s += txt(mm.x, mm.y, opt.arc, '#c0392b', 13); }
+  }
+  s += side(V,Rt,'A') + side(Rt,H,'O') + side(V,H,'S');
+  return s;
 }
 const VIS = (o,show,key) => show || (o.known||[]).includes(key) || (o.ak||[]).includes(key);
 
@@ -294,18 +350,18 @@ function genOntbinden(not){
     o.known={Fx:['F'],Fy:['F'],alpha:['x','y'],F:['x','y'],alpha2:['F','x']}[v];
     o.ak={Fx:['x'],Fy:['y'],alpha:[],F:['F'],alpha2:[]}[v]; }
   o.draw = show => {
-    const O={x:125,y:260}, L=200, T=mv(O,dir(a),L);
-    let s = arrow({x:85,y:260},{x:390,y:260},'#444',{w:1.5,label:'x',off:{x:-4,y:14},ld:0}) + arrow({x:125,y:300},{x:125,y:20},'#444',{w:1.5,label:'y',off:{x:-12,y:6},ld:0});
-    const comp = show || VIS(o,show,'x') || VIS(o,show,'y');
-    if (comp){
-      const X=mv(O,dir(0),L*cos(a)), Y=mv(O,dir(90),L*sin(a));
-      s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
-      s += arrow(O,X,C.comp,{dash:true}) + arrow(O,Y,C.comp,{dash:true});
-      s += txt((O.x+X.x)/2,O.y+20,FV(o,show,'x',lab('F','x')),C.comp,14) + txt(O.x-10,(O.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,14,'end');
-    }
+    const O={x:125,y:(MIR&&MIR.my)?248:260}, L=200, T=mv(O,dir(a),L);
+    const M = MIR || {}, Ox = M.mx ? 275 : 125, Oy = M.my ? 72 : 260;
+    const axes = arrow({x:M.mx?10:85,y:Oy},{x:M.mx?315:390,y:Oy},'#444',{w:1.5,label:'x',off:{x:-4,y:M.my?-14:14},ld:0}) + arrow({x:Ox,y:300},{x:Ox,y:20},'#444',{w:1.5,label:'y',off:{x:-12,y:6},ld:0});
+    let s = '';
+    { const X=mv(O,dir(0),L*cos(a)), Y=mv(O,dir(90),L*sin(a));
+      if (show) s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+      if (VIS(o,show,'x')) s += arrow(O,X,C.comp,{dash:true}) + txt((O.x+X.x)/2,O.y+20,FV(o,show,'x',lab('F','x')),C.comp,14);
+      if (VIS(o,show,'y')) s += arrow(O,Y,C.comp,{dash:true}) + txt(O.x-10,(O.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,14,'end'); }
     s += arrow(O,T,C.s,{w:3.5,label:FV(o,show,'F','F')});
     s += arc(O,46,0,a,'#c0392b',angLab(o),30);
-    return svgWrap(s);
+    if (show==='c') s += triC(O,mv(O,dir(0),L*cos(a)),T);
+    return svgWrap(s,320,axes);
   };
   return o;
 }
@@ -341,13 +397,14 @@ function genLoodrecht(not){
   o.draw = show => {
     const O={x:70,y:255}, k=Math.min(270/f1, 200/f2), A=mv(O,dir(0),f1*k), B=mv(O,dir(90),f2*k), R={x:A.x,y:B.y};
     let s = `<rect x="${O.x}" y="${O.y-14}" width="14" height="14" fill="none" stroke="#999"/>`;
-    s += line(B,R,'#9aa',1.5,'3 4') + arrow(A,R,'#e8a7a2',{w:2,dash:true});
+    if (show) s += line(B,R,'#9aa',1.5,'3 4') + line(A,R,'#9aa',1.5,'3 4');
     s += arrow(O,A,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-40,y:18},ld:0});
     s += arrow(O,B,C.t,{label:FV(o,show,'F2',lab('F','2')),off:{x:8,y:-12},ld:0});
     s += arrow(O,R,C.res,{w:3.5});
     { const M={x:(O.x+R.x)/2,y:(O.y+R.y)/2}, ln=Math.hypot(R.x-O.x,R.y-O.y), nx=-(R.y-O.y)/ln, ny=(R.x-O.x)/ln; s += txt(M.x+nx*18+4,M.y+ny*18,FV(o,show,'res',lab('F','res')),C.res,13,'start'); }
     const ang = deg(Math.atan2(f2*k,f1*k));
-    s += arc(O,60,0,ang,'#c0392b', show ? `α = ${fA(o.ans)}°` : 'α = ?',30);
+    s += arc(O,60,0,ang,'#c0392b', show===true ? `α = ${fA(o.ans)}°` : 'α = ?',30);
+    if (show==='c') s += triC(O,A,R);
     return svgWrap(s);
   };
   return o;
@@ -356,7 +413,7 @@ function genLoodrecht(not){
 /* ---------- 2. Lamp aan twee touwen ---------- */
 function genLamp(not){
   const v = pickVar(['Fs','alpha','Fsx'], not);
-  const m = rint(4,30)/2, a = rint(20,60), fz = m*G;
+  const m = rint(4,30)/2, a = rint(20,55), fz = m*G;
   const o = {v, a, showA:true, title:'Lamp aan twee touwen',
     intro:'Een lamp hangt stil aan twee even lange touwen aan het plafond. Beide touwen maken een hoek α met de <b>verticaal</b>.'};
   const fs = fz/(2*cos(a));
@@ -393,22 +450,25 @@ function genLamp(not){
     o.vals={z:[z,'N'],s:[f,'N'],sx:[f*sin(an),'N'],sy:[z/2,'N']};
     o.known={Fs:['z'],alpha:['z','s'],Fsx:['s']}[v]; o.ak={Fs:['s'],alpha:[],Fsx:['sx']}[v]; }
   o.draw = show => {
-    const top=40, L=165, lamp={x:200,y:top+L*cos(a)};
+    const top=40, L=150, lamp={x:200,y:top+L*cos(a)};
     const A1={x:200-L*sin(a),y:top}, A2={x:200+L*sin(a),y:top};
     let s = ceiling(20,380,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
     s += line(A1,{x:A1.x,y:A1.y+80},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+80},'#aab',1.5,'4 4');
     s += arc(A1,50,270,270+a,'#c0392b','α',12) + arc(A2,50,270-a,270,'#c0392b','',0) + txt(A2.x+8,A2.y+64,angLab(o),'#c0392b',14,'start');
     s += `<path d="M ${200-16} ${lamp.y+4} L ${200+16} ${lamp.y+4} L ${200+8} ${lamp.y-10} L ${200-8} ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
-    const k = 95/fz, lf = Math.min(140, fs*k);
+    const Lz = Math.min(125, 278-lamp.y), k = Lz/fz, lf = Math.min(140, fs*k);
     const T2 = mv(lamp,dir(90-a),lf), T1 = mv(lamp,dir(90+a),lf);
     if (show || v==='Fsx'){
       const X = mv(lamp,dir(0),lf*sin(a)), Y = mv(lamp,dir(90),lf*cos(a));
-      s += line(X,T2,'#9aa',1.5,'3 4') + line(Y,T2,'#9aa',1.5,'3 4');
-      s += arrow(lamp,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:8,y:14},ld:0});
-      if (show) s += arrow(lamp,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:0,y:-14},ld:0});
+      if (show) s += line(X,T2,'#9aa',1.5,'3 4') + line(Y,T2,'#9aa',1.5,'3 4');
+      s += arrow(lamp,X,C.comp,{dash:true}) + txt(lamp.x+12,lamp.y+36,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'start');
+      if (show) s += arrow(lamp,Y,C.comp,{dash:true,label:show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),off:{x:0,y:-14},ld:0});
     }
-    s += arrow(lamp,T1,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:-42,y:18},ld:0}) + arrow(lamp,T2,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:42,y:18},ld:0});
-    s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+12+95},C.z,{label:FV(o,show,'z',lab('F','z'))});
+    s += arrow(lamp,T1,C.s,{}) + arrow(lamp,T2,C.s,{});
+    { const M1=mv(lamp,dir(90+a),lf*0.3), M2=mv(lamp,dir(90-a),lf*0.3), px=cos(a)*16, py=sin(a)*16;
+      s += txt(M1.x-px,M1.y+py,FV(o,show,'s',lab('F','s')),C.s,13,'end') + txt((show||v==='Fsx') ? Math.max(M2.x+px, T2.x+8) : M2.x+px, M2.y+py,FV(o,show,'s',lab('F','s')),C.s,13,'start'); }
+    s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+12+Lz},C.z,{label:FV(o,show,'z',lab('F','z'))});
+    if (show==='c') s += triC(lamp,mv(lamp,dir(90),lf*cos(a)),T2,{arc:'α'});
     return svgWrap(s);
   };
   return o;
@@ -417,13 +477,15 @@ function genLamp(not){
 /* ---------- 3. Twee sleepboten ---------- */
 function genSleep(not){
   const v = pickVar(['Fres','F','alpha','Fperp'], not);
-  const a = rint(15,50), Fk = rint(12,60);
+  const a = rint(18,50), Fk = rint(12,60);
   const o = {v, a, showA:true, title:'Twee sleepboten',
     intro:'Twee sleepboten trekken een schip de haven uit (bovenaanzicht). Ze trekken allebei even hard, elk onder een hoek α met de vaarrichting.'};
   const fr = 2*Fk*cos(a);
   if (v==='Fres'){
     Object.assign(o,{given:[['F (per boot)',Fk+' kN'],['α',a+'°']], ask:`Bereken de resulterende kracht ${Fres} op het schip.`, sym:Fres, unit:'kN', ans:fr,
-      steps:['Ontbind de kracht van elke sleepboot in een component <b>langs</b> de vaarrichting en een component <b>loodrecht</b> daarop.',
+      steps:[`Tel de krachten op met de <b>parallellogrammethode</b>: teken vanaf de punt van F<sub>1</sub> een lijn evenwijdig aan F<sub>2</sub> en andersom. ${Fres} is de diagonaal van het parallellogram.`,
+        `Omdat F<sub>1</sub> = F<sub>2</sub> is het parallellogram een ruit: de diagonalen staan loodrecht op elkaar en delen elkaar middendoor. Zo ontstaat een rechthoekige driehoek met F als schuine zijde en ½·${Fres} als aanliggende zijde van α.`,
+        'Anders gezegd: ontbind de kracht van elke sleepboot in een component <b>langs</b> de vaarrichting en een component <b>loodrecht</b> daarop.',
         'De componenten loodrecht op de vaarrichting zijn even groot maar tegengesteld: die heffen elkaar op.',
         `Langs de vaarrichting: F is de schuine zijde, de component ligt tegen α aan → cos. ${F('∥')} = F · cos α = ${Fk} · cos ${a}° = ${fmt(Fk*cos(a))} kN`,
         `Twee boten: ${Fres} = 2 · F · cos α = 2 · ${fmt(Fk*cos(a))} = <b>${fmt(fr)} kN</b>`],
@@ -461,23 +523,25 @@ function genSleep(not){
     o.known={Fres:['F1','F2'],F:['res'],alpha:['F1','F2','res'],Fperp:['F1','F2']}[v];
     o.ak={Fres:['res'],F:['F1','F2'],alpha:[],Fperp:['perp']}[v]; }
   o.draw = show => {
-    const bow={x:150,y:160}, L=190;
+    const bow={x:120,y:160}, L=190;
     let s = `<rect x="0" y="0" width="400" height="320" fill="#e7f2fb"/>`;
-    s += `<path d="M 20 140 L 125 140 Q 150 150 150 160 Q 150 170 125 180 L 20 180 Z" fill="#6b7280" stroke="#374151" stroke-width="2"/>`;
+    s += `<path d="M -10 140 L 95 140 Q 120 150 120 160 Q 120 170 95 180 L -10 180 Z" fill="#6b7280" stroke="#374151" stroke-width="2"/>`;
     s += line(bow,{x:390,y:160},'#8aa',1.5,'5 5');
     const B1 = mv(bow,dir(a),L), B2 = mv(bow,dir(-a),L);
     s += line(bow,B1,'#555',1.5) + line(bow,B2,'#555',1.5);
     for (const [B,ang] of [[B1,a],[B2,-a]]) s += `<g transform="translate(${B.x.toFixed(1)} ${B.y.toFixed(1)}) rotate(${-ang})"><path d="M -6 -9 L 22 -9 Q 32 0 22 9 L -6 9 Z" fill="#f2a33a" stroke="#8a5a12" stroke-width="1.5"/></g>`;
     s += arc(bow,40,0,a,'#c0392b',angLab(o),30) + arc(bow,40,-a,0,'#c0392b','α',12);
-    const lf=110, T1=mv(bow,dir(a),lf), T2=mv(bow,dir(-a),lf);
+    const lf=130, T1=mv(bow,dir(a),lf), T2=mv(bow,dir(-a),lf);
     const X=mv(bow,dir(0),lf*cos(a));
-    if (VIS(o,show,'res')) s += arrow(bow,mv(bow,dir(0),2*lf*cos(a)),C.res,{w:3.5,label:FV(o,show,'res',lab('F','res')),off:{x:-40,y:-14},ld:0});
+    if (VIS(o,show,'res')){ const Tr=mv(bow,dir(0),2*lf*cos(a)); s += arrow(bow,Tr,C.res,{w:3.5}) + txt(Tr.x,bow.y+16,FV(o,show,'res',lab('F','res')),C.res,13,'end'); }
     if (show){
-      s += line(X,T1,'#9aa',1.5,'3 4') + line(X,T2,'#9aa',1.5,'3 4');
-      s += arrow(bow,X,C.comp,{dash:true,label:FV(o,show,'par',lab('F','∥')),off:{x:44,y:30},ld:0});
+      const Tp=mv(bow,dir(0),2*lf*cos(a));
+      s += line(T1,Tp,'#8a93a3',1.5,'6 4') + line(T2,Tp,'#8a93a3',1.5,'6 4') + line(T1,T2,'#b8bfca',1.2,'2 4');
+      s += arrow(bow,X,C.comp,{dash:true}) + txt(X.x+8,bow.y-15,FV(o,show,'par',lab('F','∥')),C.comp,13,'start');
     }
-    if (show || v==='Fperp') s += arrow(X,T1,C.comp,{dash:true,label:v==='Fperp'?FV(o,show,'perp',lab('F','⊥')):'',off:{x:14,y:8},ld:0});
-    s += arrow(bow,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-6,y:-6}}) + arrow(bow,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:-6,y:6}});
+    if (v==='Fperp'){ s += arrow(X,T1,C.comp,{dash:true}); s += txt(T1.x+8,T1.y,FV(o,show,'perp',lab('F','⊥')),C.comp,13,'start'); }
+    s += arrow(bow,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-34,y:-16}}) + arrow(bow,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:-6,y:6}});
+    if (show==='c') s += triC(bow,X,T1);
     return svgWrap(s);
   };
   return o;
@@ -528,17 +592,18 @@ function genOpzij(not){
     let s = ceiling(40,360,40) + line(P,{x:P.x,y:P.y+120},'#aab',1.5,'4 4') + line(P,B,'#777',2);
     s += arc(P,52,270,270+a,'#c0392b','',0) + txt(P.x-8,P.y+42,angLab(o),'#c0392b',14,'end');
     s += `<rect x="${(B.x-15).toFixed(1)}" y="${(B.y-15).toFixed(1)}" width="30" height="30" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/>`;
-    const k = 62/fz;
+    const k = 78/fz;
     const Ts = mv(B,dir(90+a),fs*k);
     if (show){
       const Y=mv(B,dir(90),fz*k), X=mv(B,dir(180),ft*k);
       s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
-      s += arrow(B,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:42,y:4},ld:0}) + arrow(B,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-34,y:16},ld:0});
+      s += arrow(B,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:-8},ld:0}) + arrow(B,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-34,y:16},ld:0});
       s += arc(B,30,90,90+a,'#c0392b','α',12);
     }
-    s += arrow(B,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:-12,y:0}});
-    s += arrow(B,mv(B,dir(270),62),C.z,{label:FV(o,show,'z',lab('F','z'))});
-    { const lt=Math.max(18,ft*k); s += arrow(B,mv(B,dir(0),lt),C.t,{}) + txt(B.x+lt/2+18,B.y-14,FV(o,show,'t',lab('F','trek')),C.t,13,'start'); }
+    { const M=mv(B,dir(90+a),fs*k*0.5); s += arrow(B,Ts,C.s,{}) + txt(M.x-cos(a)*14,M.y+sin(a)*14,FV(o,show,'s',lab('F','s')),C.s,13,'end'); }
+    s += arrow(B,mv(B,dir(270),78),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    { const lt=Math.max(18,ft*k); s += arrow(B,mv(B,dir(0),lt),C.t,{}) + txt(B.x+lt/2+10,B.y-14,FV(o,show,'t',lab('F','trek')),C.t,13,'middle'); }
+    if (show==='c') s += triC(B,mv(B,dir(90),fz*k),Ts);
     return svgWrap(s);
   };
   return o;
@@ -547,7 +612,7 @@ function genOpzij(not){
 /* ---------- 5. Blok op een helling ---------- */
 function genHelling(not){
   const v = pickVar(['Fpar','Fw','Fn','alpha','Fz'], not);
-  const m = rint(2,40), a = rint(10,40), fz = m*G, fp = fz*sin(a), fn = fz*cos(a);
+  const m = rint(2,40), a = rint(12,40), fz = m*G, fp = fz*sin(a), fn = fz*cos(a);
   const o = {v, a, showA:true, title:'Blok op een helling',
     intro:`Een krat ligt op een helling met hellingshoek α. ${(v==='Fw'||v==='alpha')?'Het krat ligt stil doordat er wrijving is.':''}`};
   const s1 = `${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`;
@@ -601,6 +666,7 @@ function genHelling(not){
     s += arrow(Cc,Tz,C.z,{}) + txt(Tz.x-8,Tz.y+14,FV(o,show,'z',lab('F','z')),C.z,13,'end');
     s += arrow(Cc,mv(Cc,dir(a+90),L*cos(a)),C.n,{label:FV(o,show,'n',lab('F','n'))});
     if (v==='Fw'||v==='alpha') s += arrow(Pc,mv(Pc,dir(a),Math.max(20,L*sin(a))),C.t,{label:FV(o,show,'w',lab('F','w')),off:{x:0,y:-10}});
+    if (show==='c') s += triC(Cc,Tperp,Tz);
     return svgWrap(s,400);
   };
   return o;
@@ -660,12 +726,13 @@ function genSlee(not){
     s += arc(P,52,0,a,'#c0392b',angLab(o),30);
     const L=150, T=mv(P,dir(a),L);
     const X=mv(P,dir(0),L*cos(a));
-    if (VIS(o,show,'y')) s += line(P,X,'#9aa',1.5,'3 4') + arrow(X,T,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:46,y:34},ld:0});
+    if (VIS(o,show,'y')) s += (show?line(P,X,'#9aa',1.5,'3 4'):'') + arrow(X,T,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:46,y:34},ld:0});
     if (VIS(o,show,'x')){
-      s += line(X,T,'#9aa',1.5,'3 4') + arrow(P,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-18,y:14},ld:0});
+      s += (show?line(X,T,'#9aa',1.5,'3 4'):'') + arrow(P,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-18,y:14},ld:0});
     }
     s += arrow(P,T,C.t,{w:3.5,label:FV(o,show,'F','F')});
-    if (v==='Fn'){ s += arrow({x:105,y:g-28},{x:105,y:g-88},C.n,{label:FV(o,show,'n',lab('F','n')),off:{x:-14,y:0}}) + arrow({x:105,y:g-20},{x:105,y:g+55},C.z,{label:FV(o,show,'z',lab('F','z')),off:{x:-16,y:-6}}); }
+    if (v==='Fn'){ const kz=52/o.vals.z[0]; s += arrow({x:105,y:g-28},{x:105,y:g-28-o.vals.n[0]*kz},C.n,{label:FV(o,show,'n',lab('F','n')),off:{x:-14,y:0}}) + arrow({x:105,y:g-20},{x:105,y:g+32},C.z,{}) + txt(97,g+40,FV(o,show,'z',lab('F','z')),C.z,13,'end'); }
+    if (show==='c') s += triC(P,X,T);
     return svgWrap(s);
   };
   return o;
@@ -705,6 +772,7 @@ function genKoord(not){
     o.vals={z:[fz,'N'],s:[f,'N'],sy:[fz/2,'N'],sx:[f*cos(an),'N']};
     o.known={Fs:['z'],alpha:['z','s'],Fsy:['z']}[v]; o.ak={Fs:['s'],alpha:[],Fsy:['sy']}[v]; }
   o.draw = show => {
+    const a = Math.max(o.a,10), fs = fz/(2*sin(a));
     const top=95, mid={x:200,y:top+175*tan(a)};
     let s = `<rect x="18" y="${top-10}" width="12" height="225" fill="#8a6a42"/><rect x="370" y="${top-10}" width="12" height="225" fill="#8a6a42"/>`;
     s += line({x:30,y:top},mid,'#555',2) + line(mid,{x:370,y:top},'#555',2);
@@ -715,12 +783,13 @@ function genKoord(not){
     const kz=55, lf=Math.min(110, fs*kz/fz), Tr=mv(mid,dir(a),lf), Tl=mv(mid,dir(180-a),lf);
     if (show || v==='Fsy'){
       const Y=mv(mid,dir(90),Math.min(lf*sin(a), kz/2)), X=mv(mid,dir(0),lf*cos(a));
-      s += line(X,Tr,'#9aa',1.5,'3 4') + arrow(mid,X,C.comp,{dash:true}) + arrow(X,Tr,C.comp,{dash:true});
-      s += txt(X.x+12,mid.y+20,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'end') + txt(X.x+12,mid.y+40,FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
+      if (show) s += line(X,Tr,'#9aa',1.5,'3 4') + arrow(mid,X,C.comp,{dash:true}) + txt(X.x+12,mid.y+20,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'end');
+      s += arrow(X,Tr,C.comp,{dash:true}) + txt(X.x+12,mid.y+40,show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
     }
     s += arrow(mid,Tr,C.s,{label:lab('F','s'),off:{x:0,y:-12}}) + arrow(mid,Tl,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:10,y:-14}});
     s += arrow(mid,mv(mid,dir(270),kz),C.z,{label:FV(o,show,'z',lab('F','z'))});
-    s += txt(200,312,'(krachten niet op schaal)','#8a93a3',12);
+    s += txt(200,312, o.a<10 ? '(hoek overdreven, krachten niet op schaal)' : '(krachten niet op schaal)','#8a93a3',12);
+    if (show==='c') s += triC(mid,mv(mid,dir(0),lf*cos(a)),Tr);
     return svgWrap(s);
   };
   return o;
@@ -771,12 +840,13 @@ function genZweef(not){
     const k=58/fz, Ts=mv(S,dir(90+a),fs*k);
     if (show || VIS(o,show,'mpz')){
       const Y=mv(S,dir(90),58), X=mv(S,dir(180),fm*k);
-      s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
-      s += arrow(S,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:44,y:4},ld:0}) + arrow(S,X,C.comp,{dash:true,label:FV(o,show,'mpz',lab('F','mpz')),off:{x:-4,y:20},ld:0});
+      if (show) s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4') + arrow(S,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:44,y:4},ld:0});
+      s += arrow(S,X,C.comp,{dash:true,label:FV(o,show,'mpz',lab('F','mpz')),off:{x:-4,y:20},ld:0});
     }
     s += arrow(S,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:34,y:-4}}) + arrow(S,mv(S,dir(270),58),C.z,{label:FV(o,show,'z',lab('F','z'))});
     if (o.r){ const yr=S.y+46; s += line({x:105,y:yr},{x:S.x,y:yr},'#555',1.5) + line({x:105,y:yr-5},{x:105,y:yr+5},'#555',1.5) + line({x:S.x,y:yr-5},{x:S.x,y:yr+5},'#555',1.5) + txt((105+S.x)/2-10,yr+14,`r = ${num(o.r)} m`,'#555',13); s += txt(S.x+22,S.y+2,`m = ${o.m} kg`,'#2f5bd3',13,'start'); }
     s += txt(200,312,'middelpunt van de cirkel = de paal','#8a93a3',12);
+    if (show==='c') s += triC(S,mv(S,dir(90),58),Ts,{arc:'α'});
     return svgWrap(s);
   };
   return o;
@@ -812,6 +882,7 @@ function genLading(not){
     o.vals={z:[fz,'mN'],el:[el,'mN'],s:[Math.hypot(fz,el),'mN'],sx:[el,'mN'],sy:[fz,'mN']};
     o.known={Fel:['z'],alpha:['z','el'],Fs:['z']}[v]; o.ak={Fel:['el'],alpha:[],Fs:['s']}[v]; }
   o.draw = show => {
+    const a = Math.max(o.a,16), fe = fz*tan(a), fs = fz/cos(a);
     const P={x:180,y:40}, L=150, R=mv(P,dir(270+a),L), Lb=mv(P,dir(270-a),L);
     let s = ceiling(100,260,40) + line(P,{x:P.x,y:P.y+130},'#aab',1.5,'4 4') + line(P,R,'#777',1.5) + line(P,Lb,'#777',1.5);
     { const q=mv(P,dir(270+a/2),70); s += arc(P,70,270,270+a,'#c0392b','',0) + txt(q.x+14+70*sin(a/2),q.y+4,angLab(o),'#c0392b',14,'start'); }
@@ -820,10 +891,12 @@ function genLading(not){
     if (show){
       const Y=mv(R,dir(90),80), X=mv(R,dir(180),fe*k);
       s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
-      s += arrow(R,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:30},ld:0}) + arrow(R,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-52,y:32},ld:0});
+      s += arrow(R,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:50},ld:0}) + arrow(R,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-52,y:32},ld:0});
     }
     s += arrow(R,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:30,y:-14}}) + arrow(R,mv(R,dir(270),80),C.z,{label:FV(o,show,'z',lab('F','z'))});
     s += arrow(R,mv(R,dir(0),Math.max(22,fe*k)),'#b5651d',{label:FV(o,show,'el',lab('F','el')),off:{x:30,y:0}});
+    if (show==='c') s += triC(R,mv(R,dir(90),80),Ts,{arc:'α'});
+    if (o.a<16) s += txt(200,312,'(hoek overdreven getekend)','#8a93a3',12);
     return svgWrap(s);
   };
   return o;
@@ -840,7 +913,7 @@ function genOngelijk(not){
   const m = rint(4,30)/2, fz = m*G, s = sin(a+b);
   const f1 = fz*sin(b)/s, f2 = fz*sin(a)/s;
   const o = {v, a, b, showA:true, deep:true, title:'Lamp aan twee ongelijke touwen',
-    intro:`Een lamp hangt stil aan twee touwen. Touw 1 (links) maakt een hoek α met de verticaal, touw 2 (rechts) een hoek β met de verticaal.`,
+    intro:`Een lamp hangt stil aan twee touwen. Touw 1 maakt een hoek α met de verticaal, touw 2 een hoek β met de verticaal.`,
     given:[['m',num(m)+' kg'],['α',a+'°'],['β',b+'°']]};
   const st = [`${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`,
     `Ontbind beide spankrachten. Touw 1: horizontaal ${F('1')}·sin α, verticaal ${F('1')}·cos α. Touw 2: horizontaal ${F('2')}·sin β, verticaal ${F('2')}·cos β.`,
@@ -881,6 +954,7 @@ function genOngelijk(not){
     }
     s += arrow(lamp,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-44,y:28},ld:0}) + arrow(lamp,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:44,y:28},ld:0});
     s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+92},C.z,{label:FV(o,show,'z',lab('F','z'))});
+    if (show==='c') s += triC(lamp,{x:lamp.x,y:T1.y},T1,{arc:true}) + triC(lamp,{x:lamp.x,y:T2.y},T2,{arc:true});
     return svgWrap(s);
   };
   return o;
@@ -922,6 +996,7 @@ function genKwik(not){
   o.hint = 'Zelfde idee als de zweefmolen: de normaalkracht staat loodrecht op het oppervlak. Verticaal: F<sub>n,y</sub> = F<sub>z</sub>. Horizontaal: F<sub>n,x</sub> = F<sub>mpz</sub>. Daaruit volgt tan α = v² / (g·r). Daarna: v → T → toerental.';
   o.insight = 'Omdat tan α = ω²·r/g evenredig is met r, is de helling overal precies goed voor een parabool. Daarom is de kwikspiegel vanzelf een perfecte parabolische spiegel, en bepaalt het toerental de brandpuntsafstand.';
   o.draw = show => {
+    const a = Math.max(o.a,12);
     const cx=180, by=230, R=160, k=tan(a)/(2*R), ys = x => by - k*x*x;
     let d=''; for (let x=-R;x<=R;x+=4) d += (x===-R?'M':'L') + (cx+x).toFixed(1) + ' ' + ys(x).toFixed(1) + ' ';
     let s = `<path d="${d} L ${cx+R} ${by+30} L ${cx-R} ${by+30} Z" fill="#cfd5dd" stroke="#556" stroke-width="2"/>`;
@@ -929,7 +1004,7 @@ function genKwik(not){
     const P={x:cx+R,y:ys(R)};
     s += line(mv(P,dir(a),-120),mv(P,dir(a),30),'#999',1.2,'4 3') + line({x:P.x-120,y:P.y},{x:P.x+20,y:P.y},'#aab',1.2,'4 3');
     s += arc(P,70,180,180+a,'#c0392b','',0) + txt(P.x-78,P.y+24,angLab(o),'#c0392b',14,'end');
-    const Lz=70, Ln=Lz/cos(a), Tn=mv(P,dir(90+a),Ln);
+    const Lz=60, Ln=Lz/cos(a), Tn=mv(P,dir(90+a),Ln);
     if (show){
       const X=mv(P,dir(180),Lz*tan(a)), Y=mv(P,dir(90),Lz);
       s += line(X,Tn,'#9aa',1.5,'3 4') + line(Y,Tn,'#9aa',1.5,'3 4');
@@ -938,7 +1013,8 @@ function genKwik(not){
     }
     s += arrow(P,Tn,C.n,{label:lab('F','n'),off:{x:-4,y:-4}}) + arrow(P,mv(P,dir(270),Lz),C.z,{label:lab('F','z'),off:{x:14,y:0}});
     s += `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="3.5" fill="#1c2333"/>` + txt(cx-R+10,ys(-R)-14,'kwiklaag','#555',12,'start');
-    if (a<12) s += txt(200,20,'(hoek in de tekening zoals gegeven)','#8a93a3',11);
+    if (o.a<12) s += txt(200,20,'(hoek overdreven getekend)','#8a93a3',11);
+    if (show==='c') s += triC(P,mv(P,dir(90),Lz),Tn);
     return svgWrap(s);
   };
   return o;
@@ -988,6 +1064,7 @@ function genParallax(not){
     if (show) s += `<path d="M 200 ${S.y-30} L 230 ${S.y-30} L 230 ${S.y}" fill="none" stroke="#ccc" stroke-width="1"/>`;
     s += txt(200,312,'(sterk overdreven, niet op schaal)','#8a93a3',12);
     HALO = '#fbfcfe';
+    if (show==='c') s += triC(St,S,E2);
     return svgWrap(s);
   };
   return o;
@@ -1036,7 +1113,7 @@ function genInterf(not){
   o.hint = 'Zet eerst alles in meter (nm = 10<sup>−9</sup> m, mm = 10<sup>−3</sup> m; tralie: d = 1/N). Gebruik d·sin θ = n·λ voor de hoek, en tan θ = x / L voor het scherm.';
   o.insight = 'Bij een dubbelspleet zijn de hoeken zo klein dat sin θ ≈ tan θ, dus Δx = λL/d. Bij een tralie zijn de hoeken groot en moet je echt met θ en tan θ rekenen.';
   o.draw = show => {
-    const gx=110, sx=360, cy=160, ang = Math.min(o.a, 26), drawAng = (v==='dx') ? 9 : ang;
+    const gx=110, sx=340, cy=160, ang = Math.min(o.a, 26), drawAng = (v==='dx') ? 9 : ang;
     let s = `<rect x="10" y="${cy-12}" width="50" height="24" rx="4" fill="#333"/>` + txt(35,cy+26,'laser','#555',12);
     s += line({x:60,y:cy},{x:gx,y:cy},'#e33',3);
     s += `<line x1="${gx}" y1="40" x2="${gx}" y2="280" stroke="#333" stroke-width="3" stroke-dasharray="3 3"/>` + txt(gx,30, v==='dx'?'dubbelspleet':'tralie','#333',12);
@@ -1046,9 +1123,12 @@ function genInterf(not){
     for (const y of [cy,cy-yo,cy+yo]) s += `<circle cx="${sx+5}" cy="${y.toFixed(1)}" r="5" fill="#e33"/>`;
     s += arc(P,70,0,drawAng,'#c0392b', v==='theta' ? 'θ = ?' : 'θ',16);
     s += line({x:gx,y:288},{x:sx,y:288},'#555',1.2) + txt((gx+sx)/2,278,'L','#555',13);
-    s += line({x:sx-14,y:cy},{x:sx-14,y:cy-yo},'#1f8a4c',2) + txt(sx-24,cy-yo/2, v==='dx'?'Δx':'x','#1f8a4c',13,'end');
-    if (v==='dx' || drawAng<o.a-0.01) s += txt(220,20,'(hoek overdreven / niet op schaal)','#8a93a3',11);
+    { const bx=sx+16, w=10, y1=cy-yo, y2=cy, m=(y1+y2)/2;
+      s += `<path d="M ${bx} ${y1.toFixed(1)} C ${bx+w} ${y1.toFixed(1)}, ${bx} ${m.toFixed(1)}, ${bx+w} ${m.toFixed(1)} C ${bx} ${m.toFixed(1)}, ${bx+w} ${y2.toFixed(1)}, ${bx} ${y2.toFixed(1)}" fill="none" stroke="#1f8a4c" stroke-width="2"/>`;
+      s += txt(bx+w+5, m, v==='dx'?'Δx':'x', '#1f8a4c', 14, 'start'); }
+    if (v==='dx' || drawAng<o.a-0.01) s += txt(170,12,'(hoek overdreven / niet op schaal)','#8a93a3',11,'start');
     if (show) s += `<path d="M ${sx-30} ${cy} L ${sx-30} ${cy-14} L ${sx-14} ${cy-14}" fill="none" stroke="#999"/>`;
+    if (show==='c') s += triC(P,{x:sx,y:cy},{x:sx,y:cy-yo});
     return svgWrap(s);
   };
   return o;
@@ -1082,9 +1162,10 @@ function genMagneet(not){
         const L=110, Bv=mv(O,dir(0),L), Bpar=mv(O,dir(a),L*cos(a)), Bperp=mv(O,dir(a-90),L*sin(a));
         s += arrow(O,Bv,C.B,{w:3.5,label:'B',off:{x:6,y:12}}) + line(Bpar,Bv,'#9aa',1.5,'3 4') + line(Bperp,Bv,'#9aa',1.5,'3 4');
         s += arrow(O,Bperp,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>'});
-        s += `<circle cx="120" cy="245" r="13" fill="#fff" stroke="#d0342c" stroke-width="2.5"/><line x1="111" y1="236" x2="129" y2="254" stroke="#d0342c" stroke-width="2.5"/><line x1="129" y1="236" x2="111" y2="254" stroke="#d0342c" stroke-width="2.5"/>` + txt(140,245,lab('F','L')+' het papier in','#d0342c',13,'start');
+        s += `<circle cx="28" cy="302" r="12" fill="#fff" stroke="#d0342c" stroke-width="2.5"/><line x1="20" y1="294" x2="36" y2="310" stroke="#d0342c" stroke-width="2.5"/><line x1="36" y1="294" x2="20" y2="310" stroke="#d0342c" stroke-width="2.5"/>` + txt(48,302,lab('F','L')+' het papier in','#d0342c',13,'start');
       }
-      return svgWrap(s);
+      if (show==='c'){ const Lb=110; s += triC(O,mv(O,dir(a),Lb*cos(a)),mv(O,dir(0),Lb)); }
+    return svgWrap(s);
     };
   } else if (v==='Bh' || v==='incl'){
     const B = rint(46,52), i = rint(60,72), bh = B*cos(i), bv = B*sin(i);
@@ -1111,12 +1192,14 @@ function genMagneet(not){
       s += line(O,{x:360,y:120},'#aab',1.5,'4 4') + arc(O,52,-i,0,'#c0392b',angLab(o,'i',i),32);
       {
         const X=mv(O,dir(0),L*cos(i)), Y=mv(O,dir(-90),L*sin(i));
-        const bhv = v==='incl'?rs(bh):bh, bvv = v==='incl'?rs(bv):bv, BH = (show||v==='incl') ? ` = ${fmtS(bhv)} µT` : ' = ?', BV = (show||v==='incl') ? ` = ${fmtS(bvv)} µT` : '';
-        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
-        s += arrow(O,X,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">h</tspan>'+BH,off:{x:-46,y:-16},ld:0,size:13}) + arrow(O,Y,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">v</tspan>'+BV,off:{x:BV?-44:-16,y:0},ld:0,size:13});
+        const bhv = v==='incl'?rs(bh):bh, bvv = v==='incl'?rs(bv):bv, BH = (show===true||v==='incl') ? ` = ${fmtS(bhv)} µT` : ' = ?', BV = (show===true||v==='incl') ? ` = ${fmtS(bvv)} µT` : '';
+        if (show) s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+        s += arrow(O,X,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">h</tspan>'+BH,off:{x:-46,y:-16},ld:0,size:13});
+        if (show || v==='incl') s += arrow(O,Y,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">v</tspan>'+BV,off:{x:BV?-44:-16,y:0},ld:0,size:13});
       }
-      s += arrow(O,T,C.B,{w:3.5,label:(v==='Bh'||show)?`B = ${fmtS(v==='Bh'?B:Math.hypot(rs(bh),rs(bv)))} µT`:'B',off:{x:30,y:0},size:13});
-      return svgWrap(s);
+      s += arrow(O,T,C.B,{w:3.5,label:(v==='Bh'||show===true)?`B = ${fmtS(v==='Bh'?B:Math.hypot(rs(bh),rs(bv)))} µT`:'B',off:{x:30,y:0},size:13});
+      if (show==='c') s += triC(O,mv(O,dir(0),L*cos(i)),T);
+    return svgWrap(s);
     };
   } else {
     const prot = Math.random()<0.6, m = prot?MP:ME, nm = prot?'proton':'elektron';
@@ -1147,7 +1230,8 @@ function genMagneet(not){
         s += `<path d="${hp}" fill="none" stroke="#e07b00" stroke-width="1.5" stroke-dasharray="3 2"/>` + txt(310,62,'helix (zijaanzicht)','#e07b00',11);
       }
       s += arrow(P,T,C.v,{w:3.5,label:'v'});
-      return svgWrap(s);
+      if (show==='c') s += triC(P,mv(P,dir(0),L*cos(a)),T);
+    return svgWrap(s);
     };
   }
   return o;
@@ -1173,6 +1257,18 @@ const SCEN = [
   {id:'interf',    name:'Interferentie',     gen:genInterf,   deep:true, lvl:3},
   {id:'magneet',   name:'Magneetveld',       gen:genMagneet,  deep:true, lvl:3},
 ];
+const MIRSET = {loodrecht:'xy', ontbinden:'xy', sleep:'xy', interf:'xy', magneet:''};
+for (const sc of SCEN){
+  const g0 = sc.gen, mir = MIRSET[sc.id] ?? 'x';
+  sc.gen = not => {
+    const o = g0(not);
+    o.mx = mir.includes('x') && Math.random() < 0.5;
+    o.my = mir.includes('y') && Math.random() < 0.5;
+    const d = o.draw;
+    o.draw = show => { MIR = {mx:o.mx, my:o.my}; try { return d(show); } finally { MIR = null; } };
+    return o;
+  };
+}
 const sel = new Set(SCEN.map(s=>s.id));
 let level = 1, cur = null, curScen = null, answered = false;
 const LVL = ['', 'Niveau 1 · basis', 'Niveau 2 · toegepast', 'Niveau 3 · verdieping'];
@@ -1226,7 +1322,6 @@ function newQ(same){
 function render(){
   const o = cur;
   $('qTag').textContent = LVL[curScen.lvl];
-  $('qTag').className = 'tag' + (curScen.lvl===3 ? ' deep' : '');
   $('qTitle').textContent = o.title;
   $('qIntro').innerHTML = o.intro; $('qIntro').style.display = o.intro ? '' : 'none';
   $('qGiven').innerHTML = '<li style="background:none;border:none;padding-left:0;color:var(--muted)">Gegeven:</li>' + o.given.map(([k,v]) => `<li>${k} = ${v}</li>`).join('');
@@ -1237,8 +1332,8 @@ function render(){
   $('ans').value = ''; $('ans').disabled = false; $('btnCheck').disabled = false;
   $('btnHelp').style.display = ''; $('btnSkip').style.display = ''; $('help').innerHTML = '';
   $('msg').textContent = ''; $('feedback').innerHTML = '';
-  $('fig').innerHTML = o.draw(false);
-  $('figcap').innerHTML = '';
+  $('fig').innerHTML = o.draw($('chkConstr').checked ? 'c' : false);
+  $('figcap').innerHTML = $('chkConstr').checked ? CAP_C : '';
   $('ans').focus();
 }
 
@@ -1277,9 +1372,9 @@ function check(giveUp){
 
   const ansTxt = `${o.sym} = ${showAns(o.ans,o)} ${o.unit}`;
   let h = '';
-  if (ok) h += `<div class="banner good">✔ Goed zo!<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; exact: ${ansTxt}</small></div>`;
-  else if (giveUp) h += `<div class="banner bad">Geen probleem, hier is de uitwerking.<small>Antwoord: ${ansTxt}</small></div>`;
-  else h += `<div class="banner bad">✘ Helaas, niet goed.<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; juiste antwoord: ${ansTxt}</small></div>`;
+  if (ok) h += `<div class="verdict good">✔ Goed zo!<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; exact: ${ansTxt}</small></div>`;
+  else if (giveUp) h += `<div class="verdict bad">Geen probleem, hier is de uitwerking.<small>Antwoord: ${ansTxt}</small></div>`;
+  else h += `<div class="verdict bad">✘ Helaas, niet goed.<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; juiste antwoord: ${ansTxt}</small></div>`;
   if (diag) h += `<div class="diag"><b>Wat ging er mis?</b><br>${diag.msg}</div>`;
   h += `<h3>Zo had je het kunnen doen</h3><ol class="steps">${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
   h += `<h3>Zo ga je verder</h3><div class="next">`;
@@ -1292,7 +1387,7 @@ function check(giveUp){
       <li>Controleer: rekenmachine op <b>DEG</b>? Een component is altijd kleiner dan de kracht zelf.</li>
       <li>Doe nu een nieuwe opgave van <b>dezelfde situatie</b> om het te oefenen.</li></ul>`;
   }
-  h += `</div><div class="btnrow"><button type="button" id="btnNext">Nieuwe opgave →</button><button type="button" class="ghost" id="btnSame">Zelfde situatie, andere vraag</button></div>`;
+  h += `</div><div class="btnrow"><button type="button" id="btnNext" class="primary">Volgende opdracht</button><button type="button" id="btnSame">Zelfde situatie, andere vraag</button></div>`;
   $('feedback').innerHTML = h;
   $('btnNext').onclick = () => newQ(false);
   $('btnSame').onclick = () => newQ(true);
@@ -1311,6 +1406,10 @@ $('btnHelp').addEventListener('click', () => {
   </ol><div style="margin-top:6px"><b>Tip voor deze opgave:</b> ${cur.hint}</div></div>`;
 });
 $('btnSkip').addEventListener('click', () => newQ(false));
+$('btnNew').addEventListener('click', () => newQ(false));
+$('uitlegBtn').addEventListener('click', () => { const t=$('uitlegTop'), open=t.hidden; t.hidden=!open; $('uitlegBtn').textContent = open ? 'Uitleg verbergen' : 'Uitleg'; $('uitlegBtn').setAttribute('aria-expanded', String(open)); });
+const CAP_C = 'Ten opzichte van de hoek: <b>S</b> = schuine zijde, <b>A</b> = aanliggende zijde, <b>O</b> = overstaande zijde.';
+$('chkConstr').addEventListener('change', () => { if (!answered){ $('fig').innerHTML = cur.draw($('chkConstr').checked ? 'c' : false); $('figcap').innerHTML = $('chkConstr').checked ? CAP_C : ''; } });
 
 renderLevels();
 renderChips();
