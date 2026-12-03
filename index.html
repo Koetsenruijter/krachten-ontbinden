@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoeken en componenten – oefenen met sin, cos en tan</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ea;
+  --acc:#2f5bd3; --acc2:#e8eefc; --good:#1f8a4c; --goodbg:#e6f5ec; --bad:#c0392b; --badbg:#fbeaea;
+  --warn:#9a6700; --warnbg:#fff6dd; --deep:#7b3fbf; --deepbg:#f1e9fb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#1c2333;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+header h1{font-size:20px;margin:0;font-weight:650;flex:1 1 auto}
+.score{display:flex;gap:10px;font-size:14px}
+.score span{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
+.score b{font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none;color:var(--muted)}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.chip.deep.on{background:var(--deepbg);border-color:var(--deep);color:var(--deep)}
+.chip.all{font-weight:600}
+.lvl{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;padding:8px 16px;border-radius:10px}
+.lvl.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.lvl.l3.on{background:var(--deep);border-color:var(--deep)}
+details.sitsel{margin:-4px 0 14px}
+details.sitsel summary{cursor:pointer;font-size:14px;color:var(--muted)}
+details.sitsel .bar{margin:8px 0 0}
+.toggle{display:flex;align-items:center;gap:8px;background:var(--deepbg);border:1px solid #d7c4f0;color:var(--deep);padding:5px 12px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
+.toggle input{width:17px;height:17px;accent-color:var(--deep);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.tag.deep{color:var(--deep)}
+h2{margin:0 0 8px;font-size:21px}
+.intro{margin:0 0 12px}
+.given{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.given li{background:#f4f6fa;border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:15px}
+.ask{font-weight:650;background:#fffbea;border-left:4px solid #e0b100;padding:8px 12px;border-radius:6px;margin-bottom:14px}
+.answer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.answer label{font-weight:650;font-size:18px}
+.answer input{font-size:18px;padding:8px 10px;width:170px;border:2px solid var(--line);border-radius:8px}
+.answer input:focus{outline:none;border-color:var(--acc)}
+.answer .unit{font-size:18px;color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 16px;font-weight:600}
+button.ghost{background:#fff;color:var(--acc)}
+button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:8px 4px;font-weight:400}
+button:disabled{opacity:.45;cursor:default}
+.hintline{font-size:13px;color:var(--muted);margin-top:8px}
+.msg{font-size:14px;color:var(--bad);margin-top:6px;min-height:1em}
+svg.fig{width:100%;height:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:10px}
+.figcap{font-size:13px;color:var(--muted);margin-top:6px}
+#feedback{margin-top:16px}
+.banner{padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:12px}
+.banner.good{background:var(--goodbg);color:var(--good)}
+.banner.bad{background:var(--badbg);color:var(--bad)}
+.banner small{display:block;font-weight:400;color:var(--ink);margin-top:2px}
+.diag{background:var(--warnbg);border:1px solid #f0d58c;color:#5a4300;padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.diag b{color:var(--warn)}
+h3{font-size:16px;margin:14px 0 6px}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin:4px 0}
+.help{background:#f4f6fa;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+.help ol{margin:4px 0 0;padding-left:20px}
+.next{background:#eef3ff;border:1px solid #cfdaf8;border-radius:10px;padding:10px 14px}
+.next ul{margin:4px 0 0;padding-left:20px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details.cheat{margin-top:16px}
+details.cheat summary{cursor:pointer;font-weight:650;color:var(--acc)}
+.cheatgrid{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;margin-top:10px}
+@media (max-width:560px){.cheatgrid{grid-template-columns:1fr}}
+.sos{font-size:15px}
+.sos div{margin:3px 0}
+.sos b{display:inline-block;width:46px;color:var(--acc)}
+sub,sup{font-size:.72em}
+.foot{font-size:12px;color:var(--muted);margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hoeken en componenten <span style="opacity:.7;font-weight:400">· oefenen met sin, cos en tan</span></h1>
+  <div class="score">
+    <span>Goed: <b id="sGood">0</b> / <b id="sTot">0</b></span>
+    <span>Reeks: <b id="sStreak">0</b></span>
+    <span>Beste reeks: <b id="sBest">0</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="bar" id="levels"></div>
+  <details class="sitsel"><summary>Situaties kiezen</summary><div class="bar" id="chips"></div></details>
+
+  <div class="grid">
+    <section class="card">
+      <div class="tag" id="qTag"></div>
+      <h2 id="qTitle"></h2>
+      <p class="intro" id="qIntro"></p>
+      <ul class="given" id="qGiven"></ul>
+      <div class="ask" id="qAsk"></div>
+      <form class="answer" id="ansForm" autocomplete="off">
+        <label for="ans" id="qSym"></label><span style="font-size:18px">=</span>
+        <input id="ans" type="text" inputmode="decimal" placeholder="jouw antwoord">
+        <span class="unit" id="qUnit"></span>
+        <button type="submit" id="btnCheck">Controleer</button>
+        <button type="button" class="ghost" id="btnHelp">Stappenplan</button>
+        <button type="button" class="link" id="btnSkip">Opgave overslaan</button>
+      </form>
+      <div class="msg" id="msg"></div>
+      <div id="help"></div>
+      <div class="hintline">Decimalen met komma of punt. Grote/kleine getallen mag je typen als <i>3,2·10^5</i>, <i>3,2*10^5</i> of <i>3,2e5</i>. Rekenmachine op <b>DEG</b>. g = 9,81 N/kg.</div>
+      <div id="feedback"></div>
+    </section>
+
+    <section class="card">
+      <div id="fig"></div>
+      <div class="figcap" id="figcap"></div>
+      <details class="cheat">
+        <summary>Spiekbriefje: SOS CAS TOA</summary>
+        <div class="cheatgrid">
+          <svg viewBox="0 0 200 140" width="200">
+            <polygon points="20,120 180,120 180,25" fill="#eef3ff" stroke="#2f5bd3" stroke-width="2"/>
+            <rect x="168" y="108" width="12" height="12" fill="none" stroke="#2f5bd3"/>
+            <path d="M 60 120 A 40 40 0 0 0 57 104" fill="none" stroke="#c0392b" stroke-width="2"/>
+            <text x="64" y="114" font-size="14" fill="#c0392b">α</text>
+            <text x="100" y="136" font-size="12" text-anchor="middle">aanliggend (A)</text>
+            <text x="186" y="78" font-size="12" transform="rotate(90 186 78)" text-anchor="middle">overstaand (O)</text>
+            <text x="88" y="62" font-size="12" transform="rotate(-30 88 62)" text-anchor="middle">schuin (S)</text>
+          </svg>
+          <div class="sos">
+            <div><b>SOS</b> sin α = O / S</div>
+            <div><b>CAS</b> cos α = A / S</div>
+            <div><b>TOA</b> tan α = O / A</div>
+            <div style="margin-top:8px;font-size:14px;color:var(--muted)">
+              1. Teken de krachten en de componenten.<br>
+              2. Zoek de rechthoekige driehoek. De kracht zelf is altijd de <b style="width:auto;color:inherit">schuine zijde</b> (de grootste).<br>
+              3. Zit de component tegen de hoek aan (A) of ertegenover (O)?<br>
+              4. Kies sin, cos of tan, schrijf de formule op en vul pas daarna in.<br>
+              5. Hoek gevraagd? Gebruik sin⁻¹, cos⁻¹ of tan⁻¹.
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+  <div class="foot">Antwoorden worden goed gerekend als ze binnen 2% van het juiste antwoord liggen (hoeken: binnen 1°).</div>
+</main>
+
+<script>
+"use strict";
+/* ============ constanten en hulpfuncties ============ */
+const G = 9.81, AE = 1.496e11, LJ = 9.461e15, PC = 3.086e16, QE = 1.602e-19, MP = 1.673e-27, ME = 9.109e-31;
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+const sin = d => Math.sin(rad(d)), cos = d => Math.cos(rad(d)), tan = d => Math.tan(rad(d));
+const asin = x => deg(Math.asin(x)), acos = x => deg(Math.acos(x)), atan = x => deg(Math.atan(x));
+const rint = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const rs = (x,s=3) => Number(Number(x).toPrecision(s));
+const num = x => String(x).replace('.', ',');
+function pickVar(list, not){ const l = list.filter(v => v !== not); return pick(l.length ? l : list); }
+
+function fmt(x, sig=3){
+  if (!isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const ax = Math.abs(x);
+  let e = Math.floor(Math.log10(ax));
+  if (e >= 4 || e <= -3){
+    let m = x/Math.pow(10,e);
+    if (Math.abs(Number(m.toFixed(sig-1))) >= 10){ e++; m = x/Math.pow(10,e); }
+    return m.toFixed(sig-1).replace('.', ',') + '·10<sup>' + e + '</sup>';
+  }
+  const d = Math.max(0, sig-1-e);
+  return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('.', ',');
+}
+const fA = x => x.toFixed(1).replace('.', ',');   // hoek met 1 decimaal
+
+// symbolen
+const F = s => `F<sub>${s}</sub>`;
+const Fz = F('z'), Fs = F('s'), Fn = F('n'), Fres = F('res');
+
+// foutpatronen
+const MSG = {
+  rad:  'Je rekenmachine staat waarschijnlijk op <b>RAD</b> (radialen). Zet hem op <b>DEG</b> (graden) en reken opnieuw.',
+  radA: 'Je antwoord is een hoek in <b>radialen</b>. Zet je rekenmachine op <b>DEG</b>, dan krijg je de hoek in graden.',
+  m:    'Je hebt de massa <i>m</i> ingevuld in plaats van de zwaartekracht. Reken eerst F<sub>z</sub> = m · g uit (g = 9,81 N/kg).',
+  compl:'Je hebt de hoek met de <b>andere</b> lijn uitgerekend (90° − α). Kijk goed tussen welke twee lijnen de gevraagde hoek zit, en welke zijde dan aanliggend of overstaand is.',
+  mul:  'Je hebt <b>vermenigvuldigd</b> waar je moest <b>delen</b> (of andersom). Controleer: de kracht zelf is de schuine zijde en is altijd groter dan elk van zijn componenten.'
+};
+const e = (v,msg) => ({v,msg});
+
+/* ============ SVG-hulpfuncties ============ */
+const C = {z:'#2f6fd6', s:'#d0342c', t:'#e07b00', n:'#7b3fbf', comp:'#1f8a4c', res:'#1c2333', B:'#2f6fd6', I:'#1f8a4c', FL:'#d0342c', grey:'#8a93a3', v:'#e07b00'};
+const dir = a => ({x:Math.cos(rad(a)), y:-Math.sin(rad(a))});  // wiskundige hoek -> svg-eenheidsvector
+const mv = (p,d,l) => ({x:p.x+d.x*l, y:p.y+d.y*l});
+const lab = (m,s) => s ? `${m}<tspan baseline-shift="sub" font-size="0.72em">${s}</tspan>` : m;
+function txt(x,y,html,col='#1c2333',size=15,anchor='middle',extra=''){
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${col}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="600" ${extra}>${html}</text>`;
+}
+function line(p,q,col=C.grey,w=2,dash=''){
+  return `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+}
+function arrow(p,q,col,o={}){
+  const dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy); if (len<2) return '';
+  const ux=dx/len, uy=dy/len, h=Math.min(13,len*0.45), w=h*0.42;
+  const b={x:q.x-ux*h, y:q.y-uy*h}, n={x:-uy, y:ux};
+  let s = line(p,b,col,o.w||3,o.dash?'7 5':'');
+  s += `<polygon points="${q.x.toFixed(1)},${q.y.toFixed(1)} ${(b.x+n.x*w).toFixed(1)},${(b.y+n.y*w).toFixed(1)} ${(b.x-n.x*w).toFixed(1)},${(b.y-n.y*w).toFixed(1)}" fill="${col}"/>`;
+  if (o.label){
+    const off = o.off || {x:0,y:0}, d = o.ld==null ? 16 : o.ld;
+    s += txt(q.x+ux*d+off.x, q.y+uy*d+off.y, o.label, col, o.size||(o.label.indexOf(' = ')>=0?13:15));
+  }
+  return s;
+}
+function arc(c,r,a1,a2,col='#c0392b',label='',lr=14){
+  const p1=mv(c,dir(a1),r), p2=mv(c,dir(a2),r), large=(a2-a1)>180?1:0;
+  let s=`<path d="M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${large} 0 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  if (label){ const m=mv(c,dir((a1+a2)/2),r+lr); s+=txt(m.x,m.y,label,col,14); }
+  return s;
+}
+function ceiling(x1,x2,y){
+  let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#444" stroke-width="3"/>`;
+  for(let x=x1;x<x2;x+=14) s+=`<line x1="${x}" y1="${y}" x2="${x+10}" y2="${y-10}" stroke="#999" stroke-width="1.5"/>`;
+  return s;
+}
+const svgWrap = (inner,h=320) => `<svg class="fig" viewBox="0 0 400 ${h}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,Arial,sans-serif">${inner}</svg>`;
+const angLab = (o,sym='α',val) => (o.showA ? `${sym} = ${num(val==null?o.a:val)}°` : `${sym} = ?`);
+const fmtS = x => fmt(x).replace('<sup>','<tspan baseline-shift="super" font-size="0.7em">').replace('</sup>','</tspan>');
+// label met grootte: gegeven -> waarde, gevraagd -> ?, na antwoorden -> alles
+function FV(o,show,key,html){
+  const k = o.vals && o.vals[key]; if (!k) return html;
+  if (show || (o.known||[]).includes(key)) return `${html} = ${fmtS(k[0])} ${k[1]}`;
+  if ((o.ak||[]).includes(key)) return `${html} = ?`;
+  return html;
+}
+const VIS = (o,show,key) => show || (o.known||[]).includes(key) || (o.ak||[]).includes(key);
+
+/* =====================================================================
+   SITUATIES  (elke gen() geeft een opgave-object terug)
+   ===================================================================== */
+
+/* ---------- 1. Kracht ontbinden in assenstelsel ---------- */
+function genOntbinden(not){
+  const v = pickVar(['Fx','Fy','alpha','alpha2','F'], not);
+  const a = rint(15,75), Fv = rint(20,250);
+  const o = {v, a, title:'Kracht ontbinden in een assenstelsel', showA:true,
+    intro:''};
+  const Fx = Fv*cos(a), Fy = Fv*sin(a);
+  if (v==='Fx'){
+    Object.assign(o,{given:[['F',Fv+' N'],['α',a+'°']], ask:`Bereken de x-component ${F('x')}.`, sym:F('x'), unit:'N', ans:Fx,
+      steps:[`Teken de componenten: ${F('x')} langs de x-as en ${F('y')} evenwijdig aan de y-as. Samen met F vormen ze een rechthoekige driehoek.`,
+        `F is de schuine zijde. ${F('x')} ligt tegen de hoek α aan: de <b>aanliggende</b> zijde.`,
+        `CAS: cos α = ${F('x')} / F &nbsp;→&nbsp; ${F('x')} = F · cos α`,
+        `${F('x')} = ${Fv} · cos ${a}° = <b>${fmt(Fx)} N</b>`],
+      errs:[e(Fv*sin(a),`Je hebt sin gebruikt. ${F('x')} ligt tégen de hoek α aan (aanliggend), dus je hebt cos nodig.`), e(Fv*Math.cos(a),MSG.rad), e(Fv/cos(a),MSG.mul), e(Fv*tan(a),'Je hebt tan gebruikt. Tan gebruik je als je twee rechthoekszijden hebt; hier ken je de schuine zijde F.')]});
+  } else if (v==='Fy'){
+    Object.assign(o,{given:[['F',Fv+' N'],['α',a+'°']], ask:`Bereken de y-component ${F('y')}.`, sym:F('y'), unit:'N', ans:Fy,
+      steps:[`Teken de componenten ${F('x')} en ${F('y')}. Schuif ${F('y')} naar de punt van ${F('x')}: dan zie je de rechthoekige driehoek.`,
+        `F is de schuine zijde. ${F('y')} ligt <b>tegenover</b> de hoek α: de overstaande zijde.`,
+        `SOS: sin α = ${F('y')} / F &nbsp;→&nbsp; ${F('y')} = F · sin α`,
+        `${F('y')} = ${Fv} · sin ${a}° = <b>${fmt(Fy)} N</b>`],
+      errs:[e(Fv*cos(a),`Je hebt cos gebruikt. ${F('y')} ligt tegenover de hoek α (overstaand), dus je hebt sin nodig.`), e(Fv*Math.sin(a),MSG.rad), e(Fv/sin(a),MSG.mul)]});
+  } else if (v==='alpha'){
+    const fx = rs(Fx), fy = rs(Fy), ans = atan(fy/fx); o.showA=false;
+    Object.assign(o,{given:[[F('x'),fmt(fx)+' N'],[F('y'),fmt(fy)+' N']], ask:'Bereken de hoek α tussen F en de x-as.', sym:'α', unit:'°', ans, isAngle:true, showComp:true,
+      steps:[`Je kent twee rechthoekszijden: ${F('x')} (aanliggend aan α) en ${F('y')} (overstaand).`,
+        `TOA: tan α = ${F('y')} / ${F('x')} = ${fmt(fy)} / ${fmt(fx)} = ${fmt(fy/fx)}`,
+        `α = tan⁻¹(${fmt(fy/fx)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(atan(fx/fy),MSG.compl+` Hier: tan α = overstaand / aanliggend = ${F('y')} / ${F('x')}.`), e(rad(ans),MSG.radA)]});
+  } else if (v==='alpha2'){
+    const fx = rs(Fx), ans = acos(fx/Fv); o.showA=false;
+    Object.assign(o,{given:[['F',Fv+' N'],[F('x'),fmt(fx)+' N']], ask:'Bereken de hoek α tussen F en de x-as.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[`F is de schuine zijde. ${F('x')} ligt tegen de hoek α aan: aanliggend.`,
+        `CAS: cos α = ${F('x')} / F = ${fmt(fx)} / ${Fv} = ${fmt(fx/Fv)}`,
+        `α = cos⁻¹(${fmt(fx/Fv)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl+` Hier: cos α = aanliggend / schuin = ${F('x')} / F.`), e(rad(ans),MSG.radA), e(atan(fx/Fv),'Je hebt tan⁻¹ gebruikt, maar F is de schuine zijde. Aanliggend en schuin → cos⁻¹.')]});
+  } else {
+    const fx = rs(Fx), fy = rs(Fy), ans = Math.hypot(fx,fy);
+    Object.assign(o,{given:[[F('x'),fmt(fx)+' N'],[F('y'),fmt(fy)+' N']], ask:'Bereken de grootte van de kracht F.', sym:'F', unit:'N', ans, showComp:true, showA:false,
+      steps:[`${F('x')} en ${F('y')} staan loodrecht op elkaar. F is de schuine zijde van de rechthoekige driehoek.`,
+        `Pythagoras: F = √(${F('x')}² + ${F('y')}²)`,
+        `F = √(${fmt(fx)}² + ${fmt(fy)}²) = <b>${fmt(ans)} N</b>`],
+      errs:[e(fx+fy,'Je hebt de componenten gewoon opgeteld. Dat mag alleen als krachten dezelfde richting hebben. Hier staan ze loodrecht op elkaar: gebruik Pythagoras.'), e(Math.sqrt(Math.abs(fx*fx-fy*fy)),'Je hebt bij Pythagoras afgetrokken in plaats van opgeteld. F is de schuine zijde: F² = F<sub>x</sub>² + F<sub>y</sub>².')]});
+  }
+  o.hint = `De kracht F is de schuine zijde. ${F('x')} ligt langs de x-as, dus tegen α aan (cos); ${F('y')} ligt tegenover α (sin).`;
+  o.insight = 'Bij α = 45° zijn beide componenten even groot. Hoe groter α, hoe groter F<sub>y</sub> en hoe kleiner F<sub>x</sub>.';
+  { let f=Fv, x=Fx, y=Fy;
+    if (v==='alpha'||v==='F'){ x=rs(Fx); y=rs(Fy); f=Math.hypot(x,y); }
+    if (v==='alpha2'){ x=rs(Fx); y=Math.sqrt(Fv*Fv-x*x); }
+    o.vals={F:[f,'N'],x:[x,'N'],y:[y,'N']};
+    o.known={Fx:['F'],Fy:['F'],alpha:['x','y'],F:['x','y'],alpha2:['F','x']}[v];
+    o.ak={Fx:['x'],Fy:['y'],alpha:[],F:['F'],alpha2:[]}[v]; }
+  o.draw = show => {
+    const O={x:80,y:260}, L=200, T=mv(O,dir(a),L);
+    let s = arrow({x:40,y:260},{x:385,y:260},'#444',{w:1.5,label:'x',off:{x:-4,y:12},ld:0}) + arrow({x:80,y:300},{x:80,y:20},'#444',{w:1.5,label:'y',off:{x:-12,y:6},ld:0});
+    const comp = show || VIS(o,show,'x') || VIS(o,show,'y');
+    if (comp){
+      const X=mv(O,dir(0),L*cos(a)), Y=mv(O,dir(90),L*sin(a));
+      s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+      s += arrow(O,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-30,y:16},ld:0}) + arrow(O,Y,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:-22,y:6},ld:0});
+    }
+    s += arrow(O,T,C.s,{w:3.5,label:FV(o,show,'F','F')});
+    s += arc(O,46,0,a,'#c0392b',angLab(o),30);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 1b. Twee loodrechte krachten (niveau 1) ---------- */
+function genLoodrecht(not){
+  const v = pickVar(['tan','cos','sin'], not);
+  let f1, f2; do { f1 = rint(4,40)*5; f2 = rint(4,40)*5; } while (atan(f2/f1)<15 || atan(f2/f1)>75);
+  const res = Math.hypot(f1,f2);
+  const o = {v, showA:false, title:'Twee loodrechte krachten', intro:'', unit:'°', sym:'α', isAngle:true};
+  const st0 = `F<sub>1</sub> en F<sub>2</sub> staan loodrecht op elkaar. Schuif F<sub>2</sub> naar de punt van F<sub>1</sub> (kop-staart): je krijgt een rechthoekige driehoek met ${Fres} als <b>schuine zijde</b>.`;
+  const st1 = `Ten opzichte van α is F<sub>1</sub> de <b>aanliggende</b> zijde en F<sub>2</sub> de <b>overstaande</b> zijde.`;
+  if (v==='tan'){
+    const ans = atan(f2/f1);
+    Object.assign(o,{given:[['F<sub>1</sub>',f1+' N'],['F<sub>2</sub>',f2+' N']], ask:`Bereken de hoek α tussen ${Fres} en F<sub>1</sub>.`, ans,
+      steps:[st0,st1,`Je kent overstaand en aanliggend → TOA: tan α = F<sub>2</sub> / F<sub>1</sub> = ${f2} / ${f1} = ${fmt(f2/f1)}`, `α = tan⁻¹(${fmt(f2/f1)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl+' Hier: tan α = F<sub>2</sub> / F<sub>1</sub> (overstaand / aanliggend).'), e(rad(ans),MSG.radA), e(f2/f1<=1?asin(f2/f1):NaN,'Je hebt sin⁻¹ gebruikt. Maar F<sub>1</sub> is geen schuine zijde; je kent twee rechthoekszijden → tan⁻¹.'), e(f2/f1<=1?acos(f2/f1):NaN,'Je hebt cos⁻¹ gebruikt. Je kent twee rechthoekszijden (geen schuine zijde) → tan⁻¹.')]});
+  } else if (v==='cos'){
+    const r = rs(res), ans = acos(f1/r); f2 = Math.sqrt(r*r-f1*f1);
+    Object.assign(o,{given:[[Fres,fmt(r)+' N'],['F<sub>1</sub>',f1+' N']], ask:`Bereken de hoek α tussen ${Fres} en F<sub>1</sub>.`, ans,
+      steps:[st0,st1,`Je kent de schuine zijde (${Fres}) en de aanliggende zijde (F<sub>1</sub>) → CAS: cos α = F<sub>1</sub> / ${Fres} = ${f1} / ${fmt(r)} = ${fmt(f1/r)}`, `α = cos⁻¹(${fmt(f1/r)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl+' Hier: F<sub>1</sub> ligt tegen α aan, dus cos.'), e(rad(ans),MSG.radA), e(atan(f1/r),'Je hebt tan⁻¹ gebruikt, maar je kent de schuine zijde: aanliggend en schuin → cos⁻¹.')]});
+  } else {
+    const r = rs(res), ans = asin(f2/r); f1 = Math.sqrt(r*r-f2*f2);
+    Object.assign(o,{given:[[Fres,fmt(r)+' N'],['F<sub>2</sub>',f2+' N']], ask:`Bereken de hoek α tussen ${Fres} en F<sub>1</sub>.`, ans,
+      steps:[st0,st1,`Je kent de schuine zijde (${Fres}) en de overstaande zijde (F<sub>2</sub>) → SOS: sin α = F<sub>2</sub> / ${Fres} = ${f2} / ${fmt(r)} = ${fmt(f2/r)}`, `α = sin⁻¹(${fmt(f2/r)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl+' Hier: F<sub>2</sub> ligt tegenover α, dus sin.'), e(rad(ans),MSG.radA), e(atan(f2/r),'Je hebt tan⁻¹ gebruikt, maar je kent de schuine zijde: overstaand en schuin → sin⁻¹.')]});
+  }
+  o.vals={F1:[f1,'N'],F2:[f2,'N'],res:[Math.hypot(f1,f2),'N']};
+  o.known={tan:['F1','F2'],cos:['res','F1'],sin:['res','F2']}[v]; o.ak=[];
+  o.hint = 'Teken de rechthoekige driehoek: F<sub>res</sub> is de schuine zijde. Kijk welke twee zijden je kent: overstaand + aanliggend → tan, aanliggend + schuin → cos, overstaand + schuin → sin.';
+  o.insight = 'Je kunt elke hoek op drie manieren uitrekenen (sin, cos of tan). Welke je kiest, hangt alleen af van welke twee zijden je kent.';
+  o.draw = show => {
+    const O={x:70,y:255}, k=Math.min(270/f1, 200/f2), A=mv(O,dir(0),f1*k), B=mv(O,dir(90),f2*k), R={x:A.x,y:B.y};
+    let s = `<rect x="${O.x}" y="${O.y-14}" width="14" height="14" fill="none" stroke="#999"/>`;
+    s += line(B,R,'#9aa',1.5,'3 4') + arrow(A,R,'#e8a7a2',{w:2,dash:true});
+    s += arrow(O,A,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-40,y:18},ld:0});
+    s += arrow(O,B,C.t,{label:FV(o,show,'F2',lab('F','2')),off:{x:8,y:-12},ld:0});
+    s += arrow(O,R,C.res,{w:3.5});
+    { const M={x:(O.x+R.x)/2,y:(O.y+R.y)/2}, ln=Math.hypot(R.x-O.x,R.y-O.y), nx=-(R.y-O.y)/ln, ny=(R.x-O.x)/ln; s += txt(M.x+nx*18+4,M.y+ny*18,FV(o,show,'res',lab('F','res')),C.res,13,'start'); }
+    const ang = deg(Math.atan2(f2*k,f1*k));
+    s += arc(O,60,0,ang,'#c0392b', show ? `α = ${fA(o.ans)}°` : 'α = ?',30);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 2. Lamp aan twee touwen ---------- */
+function genLamp(not){
+  const v = pickVar(['Fs','alpha','Fsx'], not);
+  const m = rint(4,30)/2, a = rint(20,60), fz = m*G;
+  const o = {v, a, showA:true, title:'Lamp aan twee touwen',
+    intro:'Een lamp hangt stil aan twee even lange touwen aan het plafond. Beide touwen maken een hoek α met de <b>verticaal</b>.'};
+  const fs = fz/(2*cos(a));
+  if (v==='Fs'){
+    Object.assign(o,{given:[['m',num(m)+' kg'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in één touw.`, sym:Fs, unit:'N', ans:fs,
+      steps:[`${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`,
+        `De lamp hangt stil. De twee touwen zijn symmetrisch, dus elk touw draagt de helft: de verticale component van één touw is ${F('s,y')} = ½ · ${Fz} = ${fmt(fz/2)} N. De horizontale componenten van de twee touwen heffen elkaar op.`,
+        `Bij één touw: ${Fs} is de schuine zijde, ${F('s,y')} ligt tegen de hoek α aan (α zit tussen touw en verticaal) → <b>aanliggend</b>.`,
+        `CAS: cos α = ${F('s,y')} / ${Fs} &nbsp;→&nbsp; ${Fs} = ${F('s,y')} / cos α`,
+        `${Fs} = ${fmt(fz/2)} / cos ${a}° = <b>${fmt(fs)} N</b>`],
+      errs:[e(fz/2/sin(a),'Je hebt sin gebruikt. De hoek α zit hier tussen het touw en de <b>verticaal</b>, dus de verticale component ligt tegen α aan: cos.'),
+        e(fz/cos(a),'Je bent vergeten dat er <b>twee</b> touwen zijn. Elk touw draagt maar de helft van de zwaartekracht.'),
+        e(m/2/cos(a),MSG.m), e(fz/2/Math.cos(a),MSG.rad), e(fz/2*cos(a),MSG.mul), e(fz/2,`Dit is alleen de verticale component ${F('s,y')}. Het touw hangt schuin, dus ${Fs} zelf is groter.`)]});
+  } else if (v==='alpha'){
+    const fsr = rs(fs), ans = acos(fz/2/fsr); o.showA=false;
+    Object.assign(o,{given:[['m',num(m)+' kg'],[Fs+' (per touw)',fmt(fsr)+' N']], ask:'Bereken de hoek α die elk touw met de verticaal maakt.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[`${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`,
+        `Elk touw draagt de helft: ${F('s,y')} = ½ · ${Fz} = ${fmt(fz/2)} N`,
+        `${F('s,y')} ligt tegen α aan (aanliggend), ${Fs} is de schuine zijde. CAS: cos α = ${F('s,y')} / ${Fs} = ${fmt(fz/2)} / ${fmt(fsr)} = ${fmt(fz/2/fsr)}`,
+        `α = cos⁻¹(${fmt(fz/2/fsr)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(fz/fsr<=1?acos(fz/fsr):NaN,'Je bent vergeten dat er twee touwen zijn: elk touw draagt de helft van F<sub>z</sub>.'), e(acos(Math.min(1,m/2/fsr)),MSG.m)]});
+  } else {
+    const fsr = rs(fs), ans = fsr*sin(a);
+    Object.assign(o,{given:[[Fs+' (per touw)',fmt(fsr)+' N'],['α',a+'°']], ask:`Bereken de horizontale component ${F('s,x')} van de spankracht in één touw.`, sym:F('s,x'), unit:'N', ans,
+      steps:[`${Fs} is de schuine zijde. De hoek α zit tussen het touw en de verticaal.`,
+        `De horizontale component ligt <b>tegenover</b> α → overstaand. SOS: sin α = ${F('s,x')} / ${Fs}`,
+        `${F('s,x')} = ${Fs} · sin α = ${fmt(fsr)} · sin ${a}° = <b>${fmt(ans)} N</b>`,
+        `De horizontale componenten van de twee touwen zijn even groot en tegengesteld: ze heffen elkaar op. Daarom beweegt de lamp niet opzij.`],
+      errs:[e(fsr*cos(a),'Je hebt cos gebruikt. Let op: α zit tussen touw en <b>verticaal</b>. De horizontale component ligt dus tegenover α: sin.'), e(fsr*Math.sin(a),MSG.rad), e(fsr/sin(a),MSG.mul), e(2*ans,'Je hebt de horizontale componenten van beide touwen opgeteld, maar die wijzen tegengesteld en er werd naar één touw gevraagd.')]});
+  }
+  o.hint = 'Kijk tussen welke lijnen α zit: hier is dat het touw en de <b>verticaal</b>. De verticale component ligt dan tegen α aan (cos). En vergeet niet: twee touwen, elk de helft.';
+  o.insight = 'Hoe schuiner de touwen (grotere α), hoe groter de spankracht. Bij α = 60° is de spankracht in elk touw al even groot als de hele zwaartekracht!';
+  { const f = v==='Fs' ? fs : rs(fs), an = v==='alpha' ? o.ans : a, z = v==='Fsx' ? 2*f*cos(a) : fz;
+    o.vals={z:[z,'N'],s:[f,'N'],sx:[f*sin(an),'N'],sy:[z/2,'N']};
+    o.known={Fs:['z'],alpha:['z','s'],Fsx:['s']}[v]; o.ak={Fs:['s'],alpha:[],Fsx:['sx']}[v]; }
+  o.draw = show => {
+    const top=40, L=165, lamp={x:200,y:top+L*cos(a)};
+    const A1={x:200-L*sin(a),y:top}, A2={x:200+L*sin(a),y:top};
+    let s = ceiling(20,380,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
+    s += line(A1,{x:A1.x,y:A1.y+80},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+80},'#aab',1.5,'4 4');
+    s += arc(A1,50,270,270+a,'#c0392b','α',12) + arc(A2,50,270-a,270,'#c0392b','',0) + txt(A2.x+8,A2.y+64,angLab(o),'#c0392b',14,'start');
+    s += `<path d="M ${200-16} ${lamp.y+4} L ${200+16} ${lamp.y+4} L ${200+8} ${lamp.y-10} L ${200-8} ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
+    const k = 95/fz, lf = Math.min(140, fs*k);
+    const T2 = mv(lamp,dir(90-a),lf), T1 = mv(lamp,dir(90+a),lf);
+    if (show || v==='Fsx'){
+      const X = mv(lamp,dir(0),lf*sin(a)), Y = mv(lamp,dir(90),lf*cos(a));
+      s += line(X,T2,'#9aa',1.5,'3 4') + line(Y,T2,'#9aa',1.5,'3 4');
+      s += arrow(lamp,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:8,y:14},ld:0});
+      if (show) s += arrow(lamp,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:0,y:-14},ld:0});
+    }
+    s += arrow(lamp,T1,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:-42,y:18},ld:0}) + arrow(lamp,T2,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:42,y:18},ld:0});
+    s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+12+95},C.z,{label:FV(o,show,'z',lab('F','z'))});
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 3. Twee sleepboten ---------- */
+function genSleep(not){
+  const v = pickVar(['Fres','F','alpha','Fperp'], not);
+  const a = rint(15,50), Fk = rint(12,60);
+  const o = {v, a, showA:true, title:'Twee sleepboten',
+    intro:'Twee sleepboten trekken een schip de haven uit (bovenaanzicht). Ze trekken allebei even hard, elk onder een hoek α met de vaarrichting.'};
+  const fr = 2*Fk*cos(a);
+  if (v==='Fres'){
+    Object.assign(o,{given:[['F (per boot)',Fk+' kN'],['α',a+'°']], ask:`Bereken de resulterende kracht ${Fres} op het schip.`, sym:Fres, unit:'kN', ans:fr,
+      steps:['Ontbind de kracht van elke sleepboot in een component <b>langs</b> de vaarrichting en een component <b>loodrecht</b> daarop.',
+        'De componenten loodrecht op de vaarrichting zijn even groot maar tegengesteld: die heffen elkaar op.',
+        `Langs de vaarrichting: F is de schuine zijde, de component ligt tegen α aan → cos. ${F('∥')} = F · cos α = ${Fk} · cos ${a}° = ${fmt(Fk*cos(a))} kN`,
+        `Twee boten: ${Fres} = 2 · F · cos α = 2 · ${fmt(Fk*cos(a))} = <b>${fmt(fr)} kN</b>`],
+      errs:[e(2*Fk*sin(a),'Je hebt sin gebruikt. De component langs de vaarrichting ligt tegen de hoek α aan: cos.'), e(Fk*cos(a),'Dit is de bijdrage van één sleepboot. Er zijn er twee!'),
+        e(2*Fk,'Je hebt de krachten gewoon opgeteld. Dat mag niet, want ze werken niet in dezelfde richting. Ontbind eerst.'), e(2*Fk*Math.cos(a),MSG.rad), e(2*Fk/cos(a),MSG.mul)]});
+  } else if (v==='F'){
+    const frr = rs(fr), ans = frr/(2*cos(a));
+    Object.assign(o,{given:[[Fres,fmt(frr)+' kN'],['α',a+'°']], ask:'Bereken de kracht F waarmee één sleepboot trekt.', sym:'F', unit:'kN', ans,
+      steps:[`Elke boot levert de helft van ${Fres} in de vaarrichting: ${F('∥')} = ½ · ${fmt(frr)} = ${fmt(frr/2)} kN`,
+        `${F('∥')} ligt tegen α aan, F is de schuine zijde. CAS: cos α = ${F('∥')} / F &nbsp;→&nbsp; F = ${F('∥')} / cos α`,
+        `F = ${fmt(frr/2)} / cos ${a}° = <b>${fmt(ans)} kN</b>`],
+      errs:[e(frr/2/sin(a),'Je hebt sin gebruikt. De component langs de vaarrichting ligt tegen α aan: cos.'), e(frr/cos(a),'Je bent vergeten dat er twee boten zijn: elke boot levert de helft van F<sub>res</sub>.'),
+        e(frr/2,'Je hebt F<sub>res</sub> alleen door twee gedeeld. Maar de boten trekken schuin, dus elke boot moet harder trekken dan dat.'), e(frr/2*cos(a),MSG.mul), e(frr/2/Math.cos(a),MSG.rad)]});
+  } else if (v==='alpha'){
+    const frr = rs(fr), ans = acos(frr/(2*Fk)); o.showA=false;
+    Object.assign(o,{given:[['F (per boot)',Fk+' kN'],[Fres,fmt(frr)+' kN']], ask:'Bereken de hoek α tussen een sleepkabel en de vaarrichting.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[`Elke boot levert de helft van ${Fres} langs de vaarrichting: ${F('∥')} = ${fmt(frr/2)} kN`,
+        `CAS: cos α = ${F('∥')} / F = ${fmt(frr/2)} / ${Fk} = ${fmt(frr/2/Fk)}`,
+        `α = cos⁻¹(${fmt(frr/2/Fk)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(frr/Fk<=1?acos(frr/Fk):NaN,'Je bent vergeten dat er twee boten zijn: elke boot levert de helft van F<sub>res</sub>.')]});
+  } else {
+    const ans = Fk*sin(a);
+    Object.assign(o,{given:[['F (per boot)',Fk+' kN'],['α',a+'°']], ask:'Bereken de component van de kracht van één sleepboot <b>loodrecht</b> op de vaarrichting.', sym:F('⊥'), unit:'kN', ans,
+      steps:[`F is de schuine zijde. De component loodrecht op de vaarrichting ligt <b>tegenover</b> α → overstaand.`,
+        `SOS: ${F('⊥')} = F · sin α = ${Fk} · sin ${a}° = <b>${fmt(ans)} kN</b>`,
+        `Deze component is "verspilde" kracht: de dwarscomponenten van de twee boten heffen elkaar op.`],
+      errs:[e(Fk*cos(a),'Je hebt cos gebruikt. De loodrechte component ligt tegenover α: sin.'), e(Fk*Math.sin(a),MSG.rad), e(2*ans,'Er werd gevraagd naar één sleepboot. (En de dwarscomponenten van beide boten heffen elkaar juist op.)'), e(Fk/sin(a),MSG.mul)]});
+  }
+  o.hint = 'Splits elke kracht in een deel langs de vaarrichting (tegen α aan → cos) en een deel dwars erop (tegenover α → sin). Alleen de delen langs de vaarrichting tellen op.';
+  o.insight = 'Hoe kleiner de hoek α, hoe efficiënter de boten trekken. Bij α = 60° levert elke boot nog maar de helft van zijn kracht in de vaarrichting.';
+  { let f=Fk, r=fr, an=a;
+    if (v==='F'){ r=rs(fr); f=o.ans; }
+    if (v==='alpha'){ r=rs(fr); an=o.ans; }
+    o.vals={F1:[f,'kN'],F2:[f,'kN'],res:[r,'kN'],par:[f*cos(an),'kN'],perp:[f*sin(an),'kN']};
+    o.known={Fres:['F1','F2'],F:['res'],alpha:['F1','F2','res'],Fperp:['F1','F2']}[v];
+    o.ak={Fres:['res'],F:['F1','F2'],alpha:[],Fperp:['perp']}[v]; }
+  o.draw = show => {
+    const bow={x:150,y:160}, L=190;
+    let s = `<rect x="0" y="0" width="400" height="320" fill="#e7f2fb"/>`;
+    s += `<path d="M 20 140 L 125 140 Q 150 150 150 160 Q 150 170 125 180 L 20 180 Z" fill="#6b7280" stroke="#374151" stroke-width="2"/>`;
+    s += line(bow,{x:390,y:160},'#8aa',1.5,'5 5');
+    const B1 = mv(bow,dir(a),L), B2 = mv(bow,dir(-a),L);
+    s += line(bow,B1,'#555',1.5) + line(bow,B2,'#555',1.5);
+    for (const [B,ang] of [[B1,a],[B2,-a]]) s += `<g transform="translate(${B.x.toFixed(1)} ${B.y.toFixed(1)}) rotate(${-ang})"><path d="M -6 -9 L 22 -9 Q 32 0 22 9 L -6 9 Z" fill="#f2a33a" stroke="#8a5a12" stroke-width="1.5"/></g>`;
+    s += arc(bow,40,0,a,'#c0392b',angLab(o),30) + arc(bow,40,-a,0,'#c0392b','α',12);
+    const lf=110, T1=mv(bow,dir(a),lf), T2=mv(bow,dir(-a),lf);
+    const X=mv(bow,dir(0),lf*cos(a));
+    if (VIS(o,show,'res')) s += arrow(bow,mv(bow,dir(0),2*lf*cos(a)),C.res,{w:3.5,label:FV(o,show,'res',lab('F','res')),off:{x:-40,y:-14},ld:0});
+    if (show){
+      s += line(X,T1,'#9aa',1.5,'3 4') + line(X,T2,'#9aa',1.5,'3 4');
+      s += arrow(bow,X,C.comp,{dash:true,label:FV(o,show,'par',lab('F','∥')),off:{x:14,y:14},ld:0});
+    }
+    if (show || v==='Fperp') s += arrow(X,T1,C.comp,{dash:true,label:v==='Fperp'?FV(o,show,'perp',lab('F','⊥')):'',off:{x:14,y:8},ld:0});
+    s += arrow(bow,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-6,y:-6}}) + arrow(bow,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:-6,y:6}});
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 4. Blokje opzij getrokken ---------- */
+function genOpzij(not){
+  const v = pickVar(['Ft','alpha','Fs','Fs2'], not);
+  const m = rint(10,250)/100, a = rint(10,50), fz = m*G, ft = fz*tan(a), fs = fz/cos(a);
+  const o = {v, a, showA:true, title:'Blokje aan een touw, opzij getrokken',
+    intro:`Een blokje hangt aan een touw aan het plafond. Je trekt het blokje met een <b>horizontale</b> kracht ${F('trek')} opzij. Het touw maakt dan een hoek α met de verticaal. Het blokje hangt stil.`};
+  const s1 = `${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`;
+  const s2 = `Het blokje hangt stil, dus ${Fres} = 0. Ontbind ${Fs}: de verticale component is even groot als ${Fz}, de horizontale component is even groot als ${F('trek')}.`;
+  if (v==='Ft'){
+    Object.assign(o,{given:[['m',num(m)+' kg'],['α',a+'°']], ask:`Bereken de trekkracht ${F('trek')}.`, sym:F('trek'), unit:'N', ans:ft,
+      steps:[s1,s2,
+        `In de driehoek bij het blokje zit α tussen touw en verticaal. De verticale component (= ${Fz}) is <b>aanliggend</b>, de horizontale component (= ${F('trek')}) is <b>overstaand</b>. Je kent geen schuine zijde, dus: TOA.`,
+        `tan α = ${F('trek')} / ${Fz} &nbsp;→&nbsp; ${F('trek')} = ${Fz} · tan α = ${fmt(fz)} · tan ${a}° = <b>${fmt(ft)} N</b>`],
+      errs:[e(fz*sin(a),`Je hebt sin gebruikt. Daarvoor heb je de schuine zijde (${Fs}) nodig, maar ${Fz} is de aanliggende zijde. Overstaand én aanliggend → tan.`),
+        e(fz*cos(a),'Je hebt cos gebruikt. Bekend is de aanliggende zijde (F<sub>z</sub>), gevraagd de overstaande zijde: dat is tan.'), e(fz/tan(a),MSG.mul+' Bij tan: overstaand = aanliggend · tan α.'), e(m*tan(a),MSG.m), e(fz*Math.tan(a),MSG.rad)]});
+  } else if (v==='alpha'){
+    const ftr = rs(ft), ans = atan(ftr/fz); o.showA=false;
+    Object.assign(o,{given:[['m',num(m)+' kg'],[F('trek'),fmt(ftr)+' N']], ask:'Bereken de hoek α tussen het touw en de verticaal.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[s1,s2,`${F('trek')} is overstaand en ${Fz} aanliggend t.o.v. α. TOA: tan α = ${F('trek')} / ${Fz} = ${fmt(ftr)} / ${fmt(fz)} = ${fmt(ftr/fz)}`,
+        `α = tan⁻¹(${fmt(ftr/fz)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(atan(ftr/m),MSG.m), e(ftr/fz<=1?asin(ftr/fz):NaN,`Je hebt sin⁻¹ gebruikt, maar ${Fz} is geen schuine zijde. Het is de aanliggende zijde: gebruik tan.`)]});
+  } else if (v==='Fs'){
+    Object.assign(o,{given:[['m',num(m)+' kg'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in het touw.`, sym:Fs, unit:'N', ans:fs,
+      steps:[s1,s2,`${Fs} is de schuine zijde. De verticale component (= ${Fz}) ligt tegen α aan → aanliggend.`,
+        `CAS: cos α = ${Fz} / ${Fs} &nbsp;→&nbsp; ${Fs} = ${Fz} / cos α = ${fmt(fz)} / cos ${a}° = <b>${fmt(fs)} N</b>`],
+      errs:[e(fz*cos(a),MSG.mul), e(fz/sin(a),'Je hebt sin gebruikt. F<sub>z</sub> (verticaal) ligt tegen α aan, want α zit tussen touw en verticaal: cos.'), e(m/cos(a),MSG.m), e(fz/Math.cos(a),MSG.rad), e(fz,'Dat is alleen de verticale component van de spankracht. Het touw hangt schuin, dus F<sub>s</sub> is groter.')]});
+  } else {
+    const ftr = rs(ft), ans = ftr/sin(a);
+    Object.assign(o,{given:[[F('trek'),fmt(ftr)+' N'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in het touw.`, sym:Fs, unit:'N', ans,
+      steps:[s2,`De horizontale component van ${Fs} is even groot als ${F('trek')} en ligt <b>tegenover</b> α → overstaand. ${Fs} is de schuine zijde.`,
+        `SOS: sin α = ${F('trek')} / ${Fs} &nbsp;→&nbsp; ${Fs} = ${F('trek')} / sin α = ${fmt(ftr)} / sin ${a}° = <b>${fmt(ans)} N</b>`],
+      errs:[e(ftr/cos(a),'Je hebt cos gebruikt. De horizontale component ligt tegenover α (α zit tussen touw en verticaal): sin.'), e(ftr*sin(a),MSG.mul), e(ftr/Math.sin(a),MSG.rad)]});
+  }
+  o.hint = 'Drie krachten in evenwicht. De spankracht levert verticaal precies F<sub>z</sub> en horizontaal precies F<sub>trek</sub>. α zit tussen touw en <b>verticaal</b>.';
+  o.insight = 'Omdat tan α = F<sub>trek</sub>/F<sub>z</sub>, kun je met deze opstelling een kracht meten door alleen een hoek af te lezen!';
+  { let z=fz, t=ft, f=fs;
+    if (v==='alpha'){ t=rs(ft); f=Math.hypot(z,t); }
+    if (v==='Fs2'){ t=rs(ft); f=o.ans; z=t/tan(a); }
+    o.vals={z:[z,'N'],t:[t,'N'],s:[f,'N'],sx:[t,'N'],sy:[z,'N']};
+    o.known={Ft:['z'],alpha:['z','t'],Fs:['z'],Fs2:['t']}[v]; o.ak={Ft:['t'],alpha:[],Fs:['s'],Fs2:['s']}[v]; }
+  o.draw = show => {
+    const P={x:130,y:40}, L=175, B=mv(P,dir(270+a),L);
+    let s = ceiling(40,360,40) + line(P,{x:P.x,y:P.y+120},'#aab',1.5,'4 4') + line(P,B,'#777',2);
+    s += arc(P,52,270,270+a,'#c0392b','',0) + txt(P.x-8,P.y+42,angLab(o),'#c0392b',14,'end');
+    s += `<rect x="${(B.x-15).toFixed(1)}" y="${(B.y-15).toFixed(1)}" width="30" height="30" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/>`;
+    const k = 62/fz;
+    const Ts = mv(B,dir(90+a),fs*k);
+    if (show){
+      const Y=mv(B,dir(90),fz*k), X=mv(B,dir(180),ft*k);
+      s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
+      s += arrow(B,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:42,y:4},ld:0}) + arrow(B,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-34,y:16},ld:0});
+      s += arc(B,30,90,90+a,'#c0392b','α',12);
+    }
+    s += arrow(B,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:-12,y:0}});
+    s += arrow(B,mv(B,dir(270),62),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    s += arrow(B,mv(B,dir(0),Math.max(18,ft*k)),C.t,{label:FV(o,show,'t',lab('F','trek')),off:{x:22,y:16}});
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 5. Blok op een helling ---------- */
+function genHelling(not){
+  const v = pickVar(['Fpar','Fw','Fn','alpha','Fz'], not);
+  const m = rint(2,40), a = rint(10,40), fz = m*G, fp = fz*sin(a), fn = fz*cos(a);
+  const o = {v, a, showA:true, title:'Blok op een helling',
+    intro:`Een krat ligt op een helling met hellingshoek α. ${(v==='Fw'||v==='alpha')?'Het krat ligt stil doordat er wrijving is.':''}`};
+  const s1 = `${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`;
+  const s2 = `Ontbind ${Fz} in een component evenwijdig aan de helling (${F('z,∥')}) en een component loodrecht op de helling (${F('z,⊥')}).`;
+  const s3 = `Belangrijk: de hoek tussen ${Fz} en ${F('z,⊥')} is gelijk aan de hellingshoek α (zie tekening). ${F('z,∥')} ligt tegenover die hoek, ${F('z,⊥')} ligt ertegen aan.`;
+  if (v==='Fpar' || v==='Fw'){
+    const isW = v==='Fw', sym = isW ? F('w') : F('z,∥');
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask: isW ? `Bereken de wrijvingskracht ${F('w')} op het krat.` : `Bereken de component van de zwaartekracht langs de helling, ${F('z,∥')}.`, sym, unit:'N', ans:fp,
+      steps:[s1,s2,s3,`SOS: sin α = ${F('z,∥')} / ${Fz} &nbsp;→&nbsp; ${F('z,∥')} = ${Fz} · sin α = ${fmt(fz)} · sin ${a}° = ${fmt(fp)} N`]
+        .concat(isW ? [`Het krat ligt stil, dus langs de helling is ${Fres} = 0: ${F('w')} = ${F('z,∥')} = <b>${fmt(fp)} N</b> (omhoog langs de helling).`] : [`<b>${F('z,∥')} = ${fmt(fp)} N</b>`]),
+      errs:[e(fn,`Je hebt cos gebruikt; dat geeft ${F('z,⊥')} (loodrecht op de helling). Langs de helling heb je sin nodig.`), e(m*sin(a),MSG.m), e(fz*Math.sin(a),MSG.rad), e(fz*tan(a),'Je hebt tan gebruikt. F<sub>z</sub> is de schuine zijde van de krachtendriehoek, dus sin of cos.'), e(fz/sin(a),MSG.mul), e(fz,'Je hebt de hele zwaartekracht genomen. Alleen de component langs de helling telt.')]});
+  } else if (v==='Fn'){
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask:`Bereken de normaalkracht ${Fn} op het krat.`, sym:Fn, unit:'N', ans:fn,
+      steps:[s1,s2,s3,`CAS: cos α = ${F('z,⊥')} / ${Fz} &nbsp;→&nbsp; ${F('z,⊥')} = ${Fz} · cos α = ${fmt(fz)} · cos ${a}° = ${fmt(fn)} N`,
+        `Loodrecht op de helling beweegt het krat niet, dus ${Fn} = ${F('z,⊥')} = <b>${fmt(fn)} N</b>`],
+      errs:[e(fp,`Je hebt sin gebruikt; dat geeft ${F('z,∥')} (langs de helling). Loodrecht op de helling: cos.`), e(m*cos(a),MSG.m), e(fz*Math.cos(a),MSG.rad), e(fz,'Op een helling is de normaalkracht kleiner dan F<sub>z</sub>: alleen de component loodrecht op de helling wordt door de helling opgevangen.'), e(fz/cos(a),MSG.mul)]});
+  } else if (v==='alpha'){
+    const fw = rs(fp), ans = asin(fw/fz); o.showA=false;
+    Object.assign(o,{given:[['m',m+' kg'],[F('w'),fmt(fw)+' N']], ask:'Bereken de hellingshoek α.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[s1,`Het krat ligt stil, dus ${F('z,∥')} = ${F('w')} = ${fmt(fw)} N`,s3,
+        `SOS: sin α = ${F('z,∥')} / ${Fz} = ${fmt(fw)} / ${fmt(fz)} = ${fmt(fw/fz)}`,
+        `α = sin⁻¹(${fmt(fw/fz)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(atan(fw/fz),'Je hebt tan⁻¹ gebruikt. Maar F<sub>z</sub> is de schuine zijde van de krachtendriehoek: sin.'), e(fw/m<=1?asin(fw/m):NaN,MSG.m)]});
+  } else {
+    const fnr = rs(fn), ans = fnr/cos(a);
+    Object.assign(o,{given:[[Fn,fmt(fnr)+' N'],['α',a+'°']], ask:`Bereken de zwaartekracht ${Fz} op het krat.`, sym:Fz, unit:'N', ans,
+      steps:[`Loodrecht op de helling is er evenwicht, dus ${F('z,⊥')} = ${Fn} = ${fmt(fnr)} N`,s3,
+        `CAS: cos α = ${F('z,⊥')} / ${Fz} &nbsp;→&nbsp; ${Fz} = ${F('z,⊥')} / cos α = ${fmt(fnr)} / cos ${a}° = <b>${fmt(ans)} N</b>`],
+      errs:[e(fnr*cos(a),MSG.mul), e(fnr/sin(a),`Je hebt sin gebruikt. ${F('z,⊥')} ligt tegen de hoek α aan: cos.`), e(fnr/Math.cos(a),MSG.rad), e(fnr/cos(a)/G,'Je hebt de massa uitgerekend. Gevraagd is de zwaartekracht in newton.')]});
+  }
+  o.hint = 'De hoek tussen F<sub>z</sub> en F<sub>z,⊥</sub> is gelijk aan de hellingshoek α. Langs de helling: F<sub>z</sub> · sin α. Loodrecht op de helling: F<sub>z</sub> · cos α.';
+  o.insight = 'Controle-trucje: bij α = 0° (vlak) is F<sub>z,∥</sub> = 0 en F<sub>n</sub> = F<sub>z</sub>. Klopt dat met jouw formule? Dan heb je sin en cos goed gekozen.';
+  { let z=fz, p=fp, nn=fn;
+    if (v==='alpha'){ p=rs(fp); nn=Math.sqrt(z*z-p*p); }
+    if (v==='Fz'){ nn=rs(fn); z=o.ans; p=z*sin(a); }
+    o.vals={z:[z,'N'],par:[p,'N'],perp:[nn,'N'],n:[nn,'N'],w:[p,'N']};
+    o.known={Fpar:['z'],Fw:['z'],Fn:['z'],alpha:['z','w'],Fz:['n']}[v]; o.ak={Fpar:['par'],Fw:['w'],Fn:['n'],alpha:[],Fz:['z']}[v]; }
+  o.draw = show => {
+    const w = Math.min(330, 230/tan(a)), A={x:35,y:300}, B={x:35+w,y:300}, T={x:35+w,y:300-w*tan(a)};
+    let s = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${T.x.toFixed(1)},${T.y.toFixed(1)}" fill="#efe6d6" stroke="#8a7350" stroke-width="2"/>`;
+    s += arc(A,45,0,a,'#c0392b',angLab(o),18);
+    const sl = w/cos(a), Pc = mv(A,dir(a),sl*0.5), Cc = mv(Pc,dir(a+90),17);
+    s += `<g transform="translate(${Cc.x.toFixed(1)} ${Cc.y.toFixed(1)}) rotate(${-a})"><rect x="-26" y="-17" width="52" height="34" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/></g>`;
+    const L=90, Tz=mv(Cc,dir(270),L), Tpar=mv(Cc,dir(180+a),L*sin(a)), Tperp=mv(Cc,dir(270+a),L*cos(a));
+    if (VIS(o,show,'par') && !show) s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-40,y:14}});
+    if (show){
+      s += line(Tpar,Tz,'#9aa',1.5,'3 4') + line(Tperp,Tz,'#9aa',1.5,'3 4');
+      s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-40,y:14}}) + arrow(Cc,Tperp,C.comp,{dash:true,label:FV(o,show,'perp',lab('F','z,⊥')),off:{x:40,y:4}});
+      s += arc(Cc,34,270,270+a,'#c0392b','α',11);
+    }
+    s += arrow(Cc,Tz,C.z,{label:FV(o,show,'z',lab('F','z')),off:{x:-50,y:-8},ld:0});
+    s += arrow(Cc,mv(Cc,dir(a+90),L*cos(a)),C.n,{label:FV(o,show,'n',lab('F','n'))});
+    if (v==='Fw'||v==='alpha') s += arrow(Pc,mv(Pc,dir(a),Math.max(20,L*sin(a))),C.t,{label:FV(o,show,'w',lab('F','w')),off:{x:0,y:-10}});
+    return svgWrap(s,400);
+  };
+  return o;
+}
+
+/* ---------- 6. Slee trekken ---------- */
+function genSlee(not){
+  const v = pickVar(['Fx','Fy','F','alpha','Fn'], not);
+  const a = rint(15,60), Fv = rint(20,150), fx = Fv*cos(a), fy = Fv*sin(a);
+  const o = {v, a, showA:true, title:'Slee trekken aan een touw',
+    intro:'Je trekt een slee door de sneeuw met een touw. Het touw maakt een hoek α met de grond (de horizontaal). F is de kracht in het touw.'};
+  if (v==='Fx'){
+    Object.assign(o,{given:[['F',Fv+' N'],['α',a+'°']], ask:`Bereken de horizontale component ${F('x')}: het deel van de kracht dat de slee vooruit trekt.`, sym:F('x'), unit:'N', ans:fx,
+      steps:[`F (langs het touw) is de schuine zijde. ${F('x')} ligt langs de grond, tegen α aan → aanliggend.`,
+        `CAS: ${F('x')} = F · cos α = ${Fv} · cos ${a}° = <b>${fmt(fx)} N</b>`],
+      errs:[e(fy,'Je hebt sin gebruikt; dat geeft de verticale component. De horizontale component ligt tegen α aan: cos.'), e(Fv*Math.cos(a),MSG.rad), e(Fv/cos(a),MSG.mul)]});
+  } else if (v==='Fy'){
+    Object.assign(o,{given:[['F',Fv+' N'],['α',a+'°']], ask:`Bereken de verticale component ${F('y')}: het deel van de kracht dat de slee omhoog trekt.`, sym:F('y'), unit:'N', ans:fy,
+      steps:[`F is de schuine zijde. ${F('y')} ligt <b>tegenover</b> α → overstaand.`,
+        `SOS: ${F('y')} = F · sin α = ${Fv} · sin ${a}° = <b>${fmt(fy)} N</b>`,
+        `Door ${F('y')} drukt de slee minder hard op de sneeuw, dus is er minder wrijving.`],
+      errs:[e(fx,'Je hebt cos gebruikt; dat geeft de horizontale component. De verticale component ligt tegenover α: sin.'), e(Fv*Math.sin(a),MSG.rad), e(Fv/sin(a),MSG.mul)]});
+  } else if (v==='F'){
+    const fxr = rs(fx), ans = fxr/cos(a);
+    Object.assign(o,{given:[[F('x'),fmt(fxr)+' N'],['α',a+'°']], ask:'Hoe groot moet de kracht F in het touw zijn?', sym:'F', unit:'N', ans,
+      steps:[`${F('x')} ligt tegen α aan, F is de schuine zijde. CAS: cos α = ${F('x')} / F`,
+        `F = ${F('x')} / cos α = ${fmt(fxr)} / cos ${a}° = <b>${fmt(ans)} N</b>`],
+      errs:[e(fxr*cos(a),MSG.mul), e(fxr/sin(a),'Je hebt sin gebruikt. De horizontale component ligt tegen α aan: cos.'), e(fxr/Math.cos(a),MSG.rad)]});
+  } else if (v==='Fn'){
+    const m = rint(8,30), fz = m*G, ans = fz - fy;
+    Object.assign(o,{given:[['m (slee + kind)',m+' kg'],['F',Fv+' N'],['α',a+'°']], ask:`Bereken de normaalkracht ${Fn} van de grond op de slee.`, sym:Fn, unit:'N', ans,
+      steps:[`${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`,
+        `Ontbind F. De verticale component ligt tegenover α: ${F('y')} = F · sin α = ${Fv} · sin ${a}° = ${fmt(fy)} N (omhoog).`,
+        `Verticaal beweegt de slee niet: ${Fn} + ${F('y')} = ${Fz} &nbsp;→&nbsp; ${Fn} = ${Fz} − ${F('y')}`,
+        `${Fn} = ${fmt(fz)} − ${fmt(fy)} = <b>${fmt(ans)} N</b>`,
+        `Door het schuine touw is ${Fn} kleiner dan ${Fz}, en daardoor ook de wrijvingskracht.`],
+      errs:[e(fz,`Je bent vergeten dat het touw de slee een beetje optilt. Trek ${F('y')} = F · sin α af van ${Fz}.`), e(fz-fx,'Je hebt de horizontale component (cos) afgetrokken. Alleen de verticale component (sin) tilt de slee op.'), e(fz+fy,`Je hebt ${F('y')} opgeteld. Het touw trekt omhoog, dus de grond hoeft minder hard terug te duwen: aftrekken.`), e(m-fy,MSG.m), e(fz-Fv*Math.sin(a),MSG.rad)]});
+  } else {
+    const fxr = rs(fx), ans = acos(fxr/Fv); o.showA=false;
+    Object.assign(o,{given:[['F',Fv+' N'],[F('x'),fmt(fxr)+' N']], ask:'Bereken de hoek α tussen het touw en de grond.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[`CAS: cos α = ${F('x')} / F = ${fmt(fxr)} / ${Fv} = ${fmt(fxr/Fv)}`, `α = cos⁻¹(${fmt(fxr/Fv)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(atan(fxr/Fv),'Je hebt tan⁻¹ gebruikt, maar F is de schuine zijde: cos.')]});
+  }
+  o.hint = 'Het touw is de schuine zijde. Langs de grond (horizontaal) ligt tegen α aan → cos. Omhoog (verticaal) ligt tegenover α → sin.';
+  o.insight = 'Een lagere hoek α geeft meer kracht vooruit, maar een hogere hoek tilt de slee een beetje op en vermindert zo de wrijving. Er is dus een optimale hoek!';
+  { let f=Fv, x=fx, y=fy;
+    if (v==='F'){ x=rs(fx); f=o.ans; y=f*sin(a); }
+    if (v==='alpha'){ x=rs(fx); y=Math.sqrt(f*f-x*x); }
+    o.vals={F:[f,'N'],x:[x,'N'],y:[y,'N']};
+    if (v==='Fn'){ o.vals.n=[o.ans,'N']; o.vals.z=[o.ans+fy,'N']; }
+    o.known={Fx:['F'],Fy:['F'],F:['x'],alpha:['F','x'],Fn:['F','z']}[v]; o.ak={Fx:['x'],Fy:['y'],F:['F'],alpha:[],Fn:['n']}[v]; }
+  o.draw = show => {
+    const g=250; let s = `<rect x="0" y="${g}" width="400" height="70" fill="#f4f8fc"/>` + line({x:0,y:g},{x:400,y:g},'#9bb',2);
+    s += `<path d="M 60 ${g-28} L 150 ${g-28} L 150 ${g-12} L 60 ${g-12} Z" fill="#b5523b" stroke="#6e2c1e" stroke-width="2"/><path d="M 50 ${g-4} L 165 ${g-4} Q 178 ${g-4} 175 ${g-16}" fill="none" stroke="#444" stroke-width="3"/>`;
+    const P={x:155,y:g-20};
+    s += line(P,mv(P,dir(a),230),'#777',1.5) + line(P,{x:385,y:P.y},'#aab',1.5,'4 4');
+    s += arc(P,52,0,a,'#c0392b',angLab(o),30);
+    const L=150, T=mv(P,dir(a),L);
+    const X=mv(P,dir(0),L*cos(a));
+    if (VIS(o,show,'y')) s += line(P,X,'#9aa',1.5,'3 4') + arrow(X,T,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:46,y:34},ld:0});
+    if (VIS(o,show,'x')){
+      s += line(X,T,'#9aa',1.5,'3 4') + arrow(P,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-18,y:14},ld:0});
+    }
+    s += arrow(P,T,C.t,{w:3.5,label:FV(o,show,'F','F')});
+    if (v==='Fn'){ s += arrow({x:105,y:g-28},{x:105,y:g-88},C.n,{label:FV(o,show,'n',lab('F','n')),off:{x:-14,y:0}}) + arrow({x:105,y:g-20},{x:105,y:g+55},C.z,{label:FV(o,show,'z',lab('F','z')),off:{x:-16,y:-6}}); }
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 7. Koorddanser ---------- */
+function genKoord(not){
+  const v = pickVar(['Fs','alpha','Fsy'], not);
+  const m = rint(55,85), a = rint(4,20), fz = m*G, fs = fz/(2*sin(a));
+  const o = {v, a, showA:true, title:'Koorddanser op een gespannen koord',
+    intro:'Een koorddanser staat stil precies in het midden van een gespannen koord. Beide helften van het koord maken een hoek α met de <b>horizontaal</b>.'};
+  const s1 = `${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`;
+  const s2 = `Beide helften van het koord trekken even hard. Samen moeten hun verticale componenten ${Fz} opheffen: ${F('s,y')} = ½ · ${Fz} = ${fmt(fz/2)} N per helft.`;
+  if (v==='Fs'){
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in het koord.`, sym:Fs, unit:'N', ans:fs,
+      steps:[s1,s2,`Let op: hier zit α tussen het koord en de <b>horizontaal</b>. De verticale component ligt dus tegenover α → overstaand.`,
+        `SOS: sin α = ${F('s,y')} / ${Fs} &nbsp;→&nbsp; ${Fs} = ${F('s,y')} / sin α = ${fmt(fz/2)} / sin ${a}° = <b>${fmt(fs)} N</b>`,
+        `De spankracht is veel groter dan het gewicht van de koorddanser! Hoe strakker het koord (kleine α), hoe groter ${Fs}.`],
+      errs:[e(fz/2/cos(a),'Je hebt cos gebruikt. Hier zit α tussen koord en <b>horizontaal</b> (anders dan bij de lamp!). De verticale component ligt tegenover α: sin.'),
+        e(fz/sin(a),'Je bent vergeten dat er twee helften koord zijn die elk de helft dragen.'), e(fz/2*sin(a),MSG.mul), e(m/2/sin(a),MSG.m), e(fz/2/Math.sin(a),MSG.rad)]});
+  } else if (v==='alpha'){
+    const fsr = rs(fs), ans = asin(fz/2/fsr); o.showA=false;
+    Object.assign(o,{given:[['m',m+' kg'],[Fs,fmt(fsr)+' N']], ask:'Bereken de hoek α tussen het koord en de horizontaal.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[s1,s2,`${F('s,y')} ligt tegenover α, ${Fs} is de schuine zijde. SOS: sin α = ${F('s,y')} / ${Fs} = ${fmt(fz/2)} / ${fmt(fsr)} = ${fmt(fz/2/fsr)}`,
+        `α = sin⁻¹(${fmt(fz/2/fsr)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(fz/fsr<=1?asin(fz/fsr):NaN,'Je bent vergeten dat er twee helften koord zijn die elk de helft dragen.'), e(asin(Math.min(1,m/2/fsr)),MSG.m)]});
+  } else {
+    const ans = fz/2;
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask:`Bereken de <b>verticale component</b> ${F('s,y')} van de spankracht in één helft van het koord.`, sym:F('s,y'), unit:'N', ans,
+      steps:[s1,`Instinker: hier heb je geen sin, cos of tan nodig! De koorddanser staat stil, dus de verticale componenten van beide helften samen zijn gelijk aan ${Fz}.`,
+        `${F('s,y')} = ½ · ${Fz} = <b>${fmt(ans)} N</b> &nbsp;(de hoek maakt hiervoor niet uit)`],
+      errs:[e(fz,'Er zijn twee helften koord die samen F<sub>z</sub> dragen. Eén helft levert de helft.'), e(fz/2/sin(a),'Dat is de hele spankracht F<sub>s</sub>, niet de verticale component.'), e(fz/2*sin(a),'Je hebt sin α toegepast, maar de verticale component volgt direct uit het evenwicht: ½ · F<sub>z</sub>.'), e(m/2,MSG.m)]});
+  }
+  o.hint = 'Hier zit α tussen het koord en de <b>horizontaal</b>. De verticale component (die het gewicht draagt) ligt tegenover α: sin. Twee helften koord: elk ½ · F<sub>z</sub>.';
+  o.insight = 'Een koord kun je nooit helemaal recht spannen met iemand erop: bij α → 0° wordt de spankracht oneindig groot.';
+  { const f = v==='alpha' ? rs(fs) : fs, an = v==='alpha'?o.ans:a;
+    o.vals={z:[fz,'N'],s:[f,'N'],sy:[fz/2,'N'],sx:[f*cos(an),'N']};
+    o.known={Fs:['z'],alpha:['z','s'],Fsy:['z']}[v]; o.ak={Fs:['s'],alpha:[],Fsy:['sy']}[v]; }
+  o.draw = show => {
+    const top=95, mid={x:200,y:top+175*tan(a)};
+    let s = `<rect x="18" y="${top-10}" width="12" height="225" fill="#8a6a42"/><rect x="370" y="${top-10}" width="12" height="225" fill="#8a6a42"/>`;
+    s += line({x:30,y:top},mid,'#555',2) + line(mid,{x:370,y:top},'#555',2);
+    s += line({x:mid.x-150,y:mid.y},{x:mid.x+150,y:mid.y},'#aab',1.5,'4 4');
+    s += arc(mid,55,0,a,'#c0392b',angLab(o),28) + arc(mid,55,180-a,180,'#c0392b','α',12);
+    const h = mid.y-4; // poppetje
+    s += `<g stroke="#1c2333" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="200" cy="${h-62}" r="9" fill="#fff"/><line x1="200" y1="${h-53}" x2="200" y2="${h-22}"/><line x1="200" y1="${h-22}" x2="193" y2="${h}"/><line x1="200" y1="${h-22}" x2="207" y2="${h}"/><line x1="170" y1="${h-44}" x2="230" y2="${h-44}"/></g>`;
+    const kz=55, lf=Math.min(110, fs*kz/fz), Tr=mv(mid,dir(a),lf), Tl=mv(mid,dir(180-a),lf);
+    if (show || v==='Fsy'){
+      const Y=mv(mid,dir(90),Math.min(lf*sin(a), kz/2)), X=mv(mid,dir(0),lf*cos(a));
+      s += line(X,Tr,'#9aa',1.5,'3 4') + arrow(mid,X,C.comp,{dash:true}) + arrow(X,Tr,C.comp,{dash:true});
+      s += txt(X.x+12,mid.y+20,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'end') + txt(X.x+12,mid.y+40,FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
+    }
+    s += arrow(mid,Tr,C.s,{label:lab('F','s'),off:{x:0,y:-12}}) + arrow(mid,Tl,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:10,y:-14}});
+    s += arrow(mid,mv(mid,dir(270),kz),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    s += txt(200,312,'(krachten niet op schaal)','#8a93a3',12);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 8. Zweefmolen (Fmpz) ---------- */
+function genZweef(not){
+  const v = pickVar(['Fmpz','alpha','Fs','v'], not);
+  const m = rint(40,95), a = rint(20,50), fz = m*G, fm = fz*tan(a), fs = fz/cos(a);
+  const o = {v, a, showA:true, title:'Zweefmolen (middelpuntzoekende kracht)',
+    intro:'Een stoeltje van een zweefmolen (met persoon) draait in een horizontale cirkel. De ketting maakt een hoek α met de verticaal. Op het stoeltje werken alleen de zwaartekracht en de spankracht in de ketting; samen leveren ze de middelpuntzoekende kracht.'};
+  const s1 = `${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`;
+  const s2 = `Ontbind ${Fs}. Verticaal beweegt het stoeltje niet, dus de verticale component is gelijk aan ${Fz}. De horizontale component wijst naar het midden van de cirkel: dat is ${F('mpz')}.`;
+  const s3 = `In de driehoek zit α tussen ketting en verticaal: ${Fz} (verticaal) is aanliggend, ${F('mpz')} (horizontaal) is overstaand.`;
+  if (v==='Fmpz'){
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask:`Bereken de middelpuntzoekende kracht ${F('mpz')}.`, sym:F('mpz'), unit:'N', ans:fm,
+      steps:[s1,s2,s3,`TOA: tan α = ${F('mpz')} / ${Fz} &nbsp;→&nbsp; ${F('mpz')} = ${Fz} · tan α = ${fmt(fz)} · tan ${a}° = <b>${fmt(fm)} N</b>`],
+      errs:[e(fz*sin(a),`Je hebt sin gebruikt, maar ${Fz} is niet de schuine zijde (dat is ${Fs}). Aanliggend bekend, overstaand gevraagd → tan.`), e(fz*cos(a),'Je hebt cos gebruikt. Aanliggend bekend (F<sub>z</sub>), overstaand gevraagd (F<sub>mpz</sub>) → tan.'), e(fz/tan(a),MSG.mul), e(m*tan(a),MSG.m), e(fz*Math.tan(a),MSG.rad)]});
+  } else if (v==='alpha'){
+    const fmr = rs(fm), ans = atan(fmr/fz); o.showA=false;
+    Object.assign(o,{given:[['m',m+' kg'],[F('mpz'),fmt(fmr)+' N']], ask:'Bereken de hoek α tussen de ketting en de verticaal.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[s1,s2,s3,`TOA: tan α = ${F('mpz')} / ${Fz} = ${fmt(fmr)} / ${fmt(fz)} = ${fmt(fmr/fz)}`, `α = tan⁻¹(${fmt(fmr/fz)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(fmr/fz<=1?asin(fmr/fz):NaN,'Je hebt sin⁻¹ gebruikt, maar F<sub>z</sub> is geen schuine zijde. Twee rechthoekszijden → tan⁻¹.'), e(atan(fmr/m),MSG.m)]});
+  } else if (v==='Fs'){
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in de ketting.`, sym:Fs, unit:'N', ans:fs,
+      steps:[s1,s2,`${Fs} is de schuine zijde; ${Fz} ligt tegen α aan. CAS: cos α = ${Fz} / ${Fs}`, `${Fs} = ${Fz} / cos α = ${fmt(fz)} / cos ${a}° = <b>${fmt(fs)} N</b>`],
+      errs:[e(fz*cos(a),MSG.mul), e(fz/sin(a),'Je hebt sin gebruikt. F<sub>z</sub> (verticaal) ligt tegen α aan: cos.'), e(m/cos(a),MSG.m), e(fz/Math.cos(a),MSG.rad), e(fz,'Dat is alleen de verticale component. De ketting hangt schuin, dus F<sub>s</sub> is groter.')]});
+  } else {
+    const r = rint(50,100)/10, vv = Math.sqrt(fm*r/m);
+    Object.assign(o,{given:[['m',m+' kg'],['α',a+'°'],['r (straal cirkel)',num(r)+' m']], ask:'Bereken de snelheid v van het stoeltje.', sym:'v', unit:'m/s', ans:vv,
+      steps:[s1,s2,s3,`TOA: ${F('mpz')} = ${Fz} · tan α = ${fmt(fz)} · tan ${a}° = ${fmt(fm)} N`,
+        `${F('mpz')} = m · v² / r &nbsp;→&nbsp; v = √(${F('mpz')} · r / m) = √(${fmt(fm)} · ${num(r)} / ${m}) = <b>${fmt(vv)} m/s</b>`],
+      errs:[e(Math.sqrt(fz*sin(a)*r/m),'Je hebt F<sub>mpz</sub> met sin uitgerekend. F<sub>z</sub> is aanliggend en F<sub>mpz</sub> overstaand → tan.'), e(fm*r/m,'Je bent de wortel vergeten: F<sub>mpz</sub> = m · v² / r, dus v = √(F<sub>mpz</sub> · r / m).'), e(Math.sqrt(fz*r/m),'Je hebt F<sub>z</sub> als middelpuntzoekende kracht genomen. Alleen de horizontale component van F<sub>s</sub> wijst naar het midden.'), e(Math.sqrt(fz*Math.tan(a)*r/m),MSG.rad)]});
+  }
+  o.hint = 'De middelpuntzoekende kracht is geen extra kracht: het is de horizontale component van de spankracht. Verticaal: F<sub>s,y</sub> = F<sub>z</sub>. Horizontaal: F<sub>s,x</sub> = F<sub>mpz</sub>.';
+  o.insight = 'Omdat tan α = F<sub>mpz</sub> / F<sub>z</sub> = v² / (g · r), maakt je massa voor de hoek niet uit: een licht kind en een zware volwassene hangen even schuin!';
+  { const mp = v==='alpha'? rs(fm) : fm;
+    o.vals={z:[fz,'N'],mpz:[mp,'N'],s:[Math.hypot(fz,mp),'N'],sy:[fz,'N']};
+    o.known={Fmpz:['z'],alpha:['z','mpz'],Fs:['z'],v:['z']}[v]; o.ak={Fmpz:['mpz'],alpha:[],Fs:['s'],v:[]}[v]; }
+  o.draw = show => {
+    const A={x:155,y:70}, L=150, S=mv(A,dir(270+a),L);
+    let s = `<rect x="98" y="30" width="14" height="270" fill="#8a93a3"/><path d="M 45 30 L 165 30 L 155 22 L 55 22 Z" fill="#c0392b"/>` + line({x:105,y:70},A,'#555',4);
+    const cyc = S.y+8;
+    s += `<ellipse cx="105" cy="${cyc.toFixed(1)}" rx="${(S.x-105).toFixed(1)}" ry="18" fill="none" stroke="#aab" stroke-dasharray="5 4"/>`;
+    s += line(A,{x:A.x,y:A.y+110},'#aab',1.5,'4 4') + line(A,S,'#555',2);
+    s += arc(A,40,270,270+a,'#c0392b','',0) + txt(A.x-8,A.y+28,angLab(o),'#c0392b',14,'end');
+    s += `<rect x="${(S.x-14).toFixed(1)}" y="${(S.y-6).toFixed(1)}" width="28" height="14" rx="3" fill="#2f5bd3"/>`;
+    const k=58/fz, Ts=mv(S,dir(90+a),fs*k);
+    if (show || VIS(o,show,'mpz')){
+      const Y=mv(S,dir(90),58), X=mv(S,dir(180),fm*k);
+      s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
+      s += arrow(S,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:44,y:4},ld:0}) + arrow(S,X,C.comp,{dash:true,label:FV(o,show,'mpz',lab('F','mpz')),off:{x:-4,y:20},ld:0});
+    }
+    s += arrow(S,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:34,y:-4}}) + arrow(S,mv(S,dir(270),58),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    s += txt(200,312,'middelpunt van de cirkel = de paal','#8a93a3',12);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- 9. Geladen balletjes (Fel) ---------- */
+function genLading(not){
+  const v = pickVar(['Fel','alpha','Fs'], not);
+  const mg = rint(5,40)/10, m = mg/1000, a = rint(5,30), fz = m*G*1000, fe = fz*tan(a), fs = fz/cos(a); // krachten in mN
+  const o = {v, a, showA:true, title:'Twee geladen balletjes (elektrische kracht)',
+    intro:`Twee even zware balletjes met dezelfde soort lading hangen aan dunne draadjes aan hetzelfde punt. Ze stoten elkaar af en hangen stil. Elk draadje maakt een hoek α met de verticaal. De elektrische kracht ${F('el')} werkt horizontaal.`};
+  const s1 = `${Fz} = m · g = ${num(mg)}·10<sup>−3</sup> · 9,81 = ${fmt(fz/1000)} N = ${fmt(fz)} mN`;
+  const s2 = `Het balletje hangt stil: ontbind ${Fs}. De verticale component is gelijk aan ${Fz}, de horizontale component is gelijk aan ${F('el')} (tegengesteld gericht).`;
+  if (v==='Fel'){
+    Object.assign(o,{given:[['m',num(mg)+' g (per balletje)'],['α',a+'°']], ask:`Bereken de elektrische kracht ${F('el')} op één balletje, in mN.`, sym:F('el'), unit:'mN', ans:fe,
+      steps:[s1,s2,`α zit tussen draadje en verticaal: ${Fz} is aanliggend, ${F('el')} is overstaand. TOA: tan α = ${F('el')} / ${Fz}`,
+        `${F('el')} = ${Fz} · tan α = ${fmt(fz)} · tan ${a}° = <b>${fmt(fe)} mN</b>`],
+      errs:[e(fz*sin(a),`Je hebt sin gebruikt, maar ${Fz} is niet de schuine zijde. Aanliggend bekend, overstaand gevraagd → tan.`), e(fz/tan(a),MSG.mul), e(fe/1000,'Je antwoord staat in N. Gevraagd is mN: × 1000.'), e(fe*1000,'Je hebt de massa niet omgerekend van gram naar kilogram (of de eenheid mN verkeerd).'), e(fz*Math.tan(a),MSG.rad), e(fz*cos(a),'Je hebt cos gebruikt. Aanliggend bekend (F<sub>z</sub>), overstaand gevraagd (F<sub>el</sub>) → tan.')]});
+  } else if (v==='alpha'){
+    const fer = rs(fe), ans = atan(fer/fz); o.showA=false;
+    Object.assign(o,{given:[['m',num(mg)+' g (per balletje)'],[F('el'),fmt(fer)+' mN']], ask:'Bereken de hoek α tussen een draadje en de verticaal.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[s1,s2,`TOA: tan α = ${F('el')} / ${Fz} = ${fmt(fer)} / ${fmt(fz)} = ${fmt(fer/fz)}`, `α = tan⁻¹(${fmt(fer/fz)}) = <b>${fA(ans)}°</b>`],
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(atan(fer/(fz*1000)),'Let op de eenheden: zet F<sub>el</sub> en F<sub>z</sub> allebei in mN (of allebei in N).'), e(fer/fz<=1?asin(fer/fz):NaN,'Je hebt sin⁻¹ gebruikt, maar F<sub>z</sub> is geen schuine zijde. Twee rechthoekszijden → tan⁻¹.')]});
+  } else {
+    Object.assign(o,{given:[['m',num(mg)+' g (per balletje)'],['α',a+'°']], ask:`Bereken de spankracht ${Fs} in één draadje, in mN.`, sym:Fs, unit:'mN', ans:fs,
+      steps:[s1,s2,`${Fs} is de schuine zijde, ${Fz} ligt tegen α aan. CAS: ${Fs} = ${Fz} / cos α = ${fmt(fz)} / cos ${a}° = <b>${fmt(fs)} mN</b>`,
+        `Bij een kleine hoek is ${Fs} maar een klein beetje groter dan ${Fz}.`],
+      errs:[e(fz*cos(a),MSG.mul), e(fz/sin(a),'Je hebt sin gebruikt. F<sub>z</sub> (verticaal) ligt tegen α aan: cos.'), e(fs/1000,'Je antwoord staat in N. Gevraagd is mN: × 1000.'), e(fz/Math.cos(a),MSG.rad)]});
+  }
+  o.hint = 'Precies hetzelfde als een blokje dat opzij getrokken wordt: de "trekkracht" is nu de elektrische kracht. Let op de eenheden: gram → kg en N ↔ mN.';
+  o.insight = `Met de wet van Coulomb (F<sub>el</sub> = f · q<sub>1</sub> · q<sub>2</sub> / r²) kun je uit deze hoek zelfs de lading van de balletjes bepalen.`;
+  { const el = v==='alpha'? rs(fe) : fe;
+    o.vals={z:[fz,'mN'],el:[el,'mN'],s:[Math.hypot(fz,el),'mN'],sx:[el,'mN'],sy:[fz,'mN']};
+    o.known={Fel:['z'],alpha:['z','el'],Fs:['z']}[v]; o.ak={Fel:['el'],alpha:[],Fs:['s']}[v]; }
+  o.draw = show => {
+    const P={x:180,y:40}, L=150, R=mv(P,dir(270+a),L), Lb=mv(P,dir(270-a),L);
+    let s = ceiling(100,260,40) + line(P,{x:P.x,y:P.y+130},'#aab',1.5,'4 4') + line(P,R,'#777',1.5) + line(P,Lb,'#777',1.5);
+    s += arc(P,70,270,270+a,'#c0392b','',0) + arc(P,70,270-a,270,'#c0392b','',0) + txt(P.x+30,P.y+62,angLab(o),'#c0392b',14,'start') + txt(P.x-30,P.y+62,'α','#c0392b',14,'end');
+    for (const B of [R,Lb]) s += `<circle cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="11" fill="#ffd9a0" stroke="#b5651d" stroke-width="2"/>` + txt(B.x,B.y+1,'+','#b5651d',14);
+    const k=80/fz, Ts=mv(R,dir(90+a),fs*k);
+    if (show){
+      const Y=mv(R,dir(90),80), X=mv(R,dir(180),fe*k);
+      s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
+      s += arrow(R,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:30},ld:0}) + arrow(R,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-52,y:32},ld:0});
+    }
+    s += arrow(R,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:30,y:-14}}) + arrow(R,mv(R,dir(270),80),C.z,{label:FV(o,show,'z',lab('F','z'))});
+    s += arrow(R,mv(R,dir(0),Math.max(22,fe*k)),'#b5651d',{label:FV(o,show,'el',lab('F','el')),off:{x:30,y:0}});
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* =====================================================================
+   VERDIEPING 6V
+   ===================================================================== */
+
+/* ---------- V1. Lamp aan twee ongelijke touwen ---------- */
+function genOngelijk(not){
+  const v = pickVar(['F1','F2'], not);
+  let a = rint(20,55), b = rint(20,55); while (Math.abs(a-b)<8) b = rint(20,55);
+  const m = rint(4,30)/2, fz = m*G, s = sin(a+b);
+  const f1 = fz*sin(b)/s, f2 = fz*sin(a)/s;
+  const o = {v, a, b, showA:true, deep:true, title:'Lamp aan twee ongelijke touwen',
+    intro:`Een lamp hangt stil aan twee touwen. Touw 1 (links) maakt een hoek α met de verticaal, touw 2 (rechts) een hoek β met de verticaal.`,
+    given:[['m',num(m)+' kg'],['α',a+'°'],['β',b+'°']]};
+  const st = [`${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`,
+    `Ontbind beide spankrachten. Touw 1: horizontaal ${F('1')}·sin α, verticaal ${F('1')}·cos α. Touw 2: horizontaal ${F('2')}·sin β, verticaal ${F('2')}·cos β.`,
+    `Horizontaal evenwicht: ${F('1')}·sin α = ${F('2')}·sin β &nbsp;→&nbsp; ${F('2')} = ${F('1')} · sin α / sin β = ${fmt(sin(a)/sin(b))} · ${F('1')}`,
+    `Verticaal evenwicht: ${F('1')}·cos α + ${F('2')}·cos β = ${Fz}`];
+  if (v==='F1'){
+    const k = cos(a) + sin(a)/sin(b)*cos(b);
+    Object.assign(o,{ask:`Bereken de spankracht ${F('1')} in touw 1.`, sym:F('1'), unit:'N', ans:f1,
+      steps: st.concat([`Vul ${F('2')} in: ${F('1')}·cos ${a}° + ${fmt(sin(a)/sin(b))}·${F('1')}·cos ${b}° = ${fmt(fz)} &nbsp;→&nbsp; ${F('1')} · ${fmt(k)} = ${fmt(fz)}`,
+        `${F('1')} = ${fmt(fz)} / ${fmt(k)} = <b>${fmt(f1)} N</b> &nbsp;(controle: ${F('1')} = ${Fz}·sin β / sin(α+β))`]),
+      errs:[e(f2,`Dat is de spankracht in touw 2. Het touw met de <b>kleinste</b> hoek met de verticaal (het steilste touw) draagt het meest.`), e(fz/(2*cos(a)),'Je hebt gerekend alsof de touwen symmetrisch hangen (elk de helft). Bij ongelijke hoeken klopt dat niet: stel twee evenwichtsvergelijkingen op.'), e(fz*sin(b)/Math.sin(a+b),MSG.rad), e(m*sin(b)/s,MSG.m), e(fz*cos(b)/s,'Je hebt sin en cos verwisseld. Met α en β gemeten vanaf de verticaal is de horizontale component F·sin en de verticale component F·cos.')]});
+  } else {
+    const k = sin(b)/sin(a)*cos(a) + cos(b);
+    Object.assign(o,{ask:`Bereken de spankracht ${F('2')} in touw 2.`, sym:F('2'), unit:'N', ans:f2,
+      steps: st.concat([`Schrijf ${F('1')} = ${F('2')} · sin β / sin α = ${fmt(sin(b)/sin(a))} · ${F('2')} en vul in: ${F('2')} · ${fmt(k)} = ${fmt(fz)}`,
+        `${F('2')} = ${fmt(fz)} / ${fmt(k)} = <b>${fmt(f2)} N</b> &nbsp;(controle: ${F('2')} = ${Fz}·sin α / sin(α+β))`]),
+      errs:[e(f1,`Dat is de spankracht in touw 1. Het touw met de <b>kleinste</b> hoek met de verticaal draagt het meest.`), e(fz/(2*cos(b)),'Je hebt gerekend alsof de touwen symmetrisch hangen (elk de helft). Bij ongelijke hoeken klopt dat niet: stel twee evenwichtsvergelijkingen op.'), e(fz*sin(a)/Math.sin(a+b),MSG.rad), e(m*sin(a)/s,MSG.m), e(fz*cos(a)/s,'Je hebt sin en cos verwisseld. Met α en β gemeten vanaf de verticaal is de horizontale component F·sin en de verticale component F·cos.')]});
+  }
+  o.hint = 'Twee onbekenden, dus twee vergelijkingen: horizontaal evenwicht (de horizontale componenten zijn gelijk) en verticaal evenwicht (de verticale componenten samen = F<sub>z</sub>).';
+  o.insight = 'Het steilste touw (kleinste hoek met de verticaal) draagt altijd het grootste deel van het gewicht.';
+  o.vals={z:[fz,'N'],F1:[f1,'N'],F2:[f2,'N']}; o.known=['z']; o.ak=[v];
+  o.draw = show => {
+    const top=40, H=110, lamp={x:200,y:top+H};
+    const A1={x:200-H*tan(a),y:top}, A2={x:200+H*tan(b),y:top};
+    let s = ceiling(15,385,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
+    s += line(A1,{x:A1.x,y:A1.y+75},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+75},'#aab',1.5,'4 4');
+    s += arc(A1,48,270,270+a,'#c0392b','',0) + arc(A2,48,270-b,270,'#c0392b','',0);
+    s += A1.x>=75 ? txt(A1.x-6,A1.y+56,`α = ${a}°`,'#c0392b',14,'end') : txt(A1.x+28,A1.y+84,`α = ${a}°`,'#c0392b',14,'start');
+    s += A2.x<=325 ? txt(A2.x+6,A2.y+56,`β = ${b}°`,'#c0392b',14,'start') : txt(A2.x-28,A2.y+84,`β = ${b}°`,'#c0392b',14,'end');
+    s += `<path d="M 184 ${lamp.y+4} L 216 ${lamp.y+4} L 208 ${lamp.y-10} L 192 ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
+    const k=80/fz, T1=mv(lamp,dir(90+a),f1*k), T2=mv(lamp,dir(90-b),f2*k);
+    if (show){
+      for (const [T,ang,f] of [[T1,90+a,f1],[T2,90-b,f2]]){
+        const hx = f*k*Math.cos(rad(ang)), X={x:lamp.x+hx,y:lamp.y}, Y={x:lamp.x,y:T.y};
+        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4') + arrow(lamp,X,C.comp,{dash:true});
+      }
+      s += txt(200,308,'horizontale componenten even groot','#1f8a4c',12);
+    }
+    s += arrow(lamp,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-44,y:28},ld:0}) + arrow(lamp,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:44,y:28},ld:0});
+    s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+92},C.z,{label:FV(o,show,'z',lab('F','z'))});
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- V1b. Kwikspiegel-telescoop ---------- */
+function genKwik(not){
+  const v = pickVar(['rpm','alpha','v'], not);
+  const r = pick([0.8,0.9,1.0,1.1,1.1,1.2,1.5,2.0]), a = rint(5,25);
+  const vv = Math.sqrt(G*r*tan(a)), T = 2*Math.PI*r/vv, n = 60/T;
+  const o = {v, a, showA:true, deep:true, title:'Kwikspiegel-telescoop',
+    intro:'Een telescoopspiegel van vloeibaar kwik: het kwik zit in een ronde bak die met constante hoeksnelheid ronddraait. Het oppervlak wordt (bijna) een parabool. Op het kwik aan de rand werken alleen de zwaartekracht en de normaalkracht. Het kwikoppervlak maakt aan de rand een hoek α met de horizontaal. <i>(In de toets meet je die hoek op in de figuur.)</i>'};
+  const st = [`${Fn} staat loodrecht op het kwikoppervlak. Het oppervlak maakt aan de rand een hoek α met de horizontaal, dus ${Fn} maakt een hoek α met de <b>verticaal</b>.`,
+    `Ontbind ${Fn}. Verticaal beweegt het kwik niet: ${F('n,y')} = ${Fz}. De horizontale component wijst naar de as: ${F('n,x')} = ${F('mpz')}.`,
+    `${Fz} is aanliggend en ${F('mpz')} is overstaand t.o.v. α. TOA: tan α = ${F('mpz')} / ${Fz} = (m · v² / r) / (m · g) = v² / (g · r). De massa valt weg!`];
+  if (v==='rpm'){
+    Object.assign(o,{given:[['r',num(r)+' m'],['α',a+'°']], ask:'Bepaal het toerental van de spiegel in RPM (rondjes per minuut).', sym:'toerental', unit:'RPM', ans:n,
+      steps: st.concat([`v = √(g · r · tan α) = √(9,81 · ${num(r)} · tan ${a}°) = ${fmt(vv)} m/s`,
+        `Omlooptijd: v = 2πr / T &nbsp;→&nbsp; T = 2π · ${num(r)} / ${fmt(vv)} = ${fmt(T)} s`,
+        `Toerental: in één minuut (60 s) draait de spiegel 60 / T = 60 / ${fmt(T)} = <b>${fmt(n)} RPM</b> (afgerond: ${fmt(n,2)} RPM)`]),
+      errs:[e(1/T,'Dit is het aantal rondjes per <b>seconde</b>. Toerental in RPM is per minuut: × 60.'), e(T,'Dit is de omlooptijd T in seconden. Het toerental is het aantal rondjes per minuut: 60 / T.'),
+        e(vv,'Dit is de snelheid v van het kwik aan de rand. Je moet nog door naar de omlooptijd en het toerental.'),
+        e(60*Math.sqrt(G*r*sin(a))/(2*Math.PI*r),'Je hebt sin α gebruikt. F<sub>z</sub> is geen schuine zijde (dat is F<sub>n</sub>): tan α = F<sub>mpz</sub> / F<sub>z</sub>.'),
+        e(60*Math.sqrt(G*r*Math.tan(a))/(2*Math.PI*r),MSG.rad), e(60*Math.sqrt(G*r/tan(a))/(2*Math.PI*r),'Je hebt F<sub>mpz</sub> = F<sub>z</sub> / tan α gebruikt. F<sub>mpz</sub> is overstaand: F<sub>mpz</sub> = F<sub>z</sub> · tan α.'),
+        e(60*Math.sqrt(G*r*tan(a))/(Math.PI*r),'Je hebt bij de omtrek πr gebruikt in plaats van 2πr.')]});
+  } else if (v==='alpha'){
+    const nr = rs(n,2), vr = 2*Math.PI*r*nr/60, ans = atan(vr*vr/(G*r)); o.showA=false;
+    Object.assign(o,{given:[['r',num(r)+' m'],['toerental',fmt(nr,2)+' RPM']], ask:'Bereken de hoek α tussen het kwikoppervlak aan de rand en de horizontaal.', sym:'α', unit:'°', ans, isAngle:true,
+      steps:[`Omlooptijd: T = 60 / ${fmt(nr,2)} = ${fmt(60/nr)} s`, `v = 2πr / T = 2π · ${num(r)} / ${fmt(60/nr)} = ${fmt(vr)} m/s`].concat(st,
+        [`tan α = v² / (g · r) = ${fmt(vr)}² / (9,81 · ${num(r)}) = ${fmt(vr*vr/(G*r))}`, `α = tan⁻¹(${fmt(vr*vr/(G*r))}) = <b>${fA(ans)}°</b>`]),
+      errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA), e(atan(Math.pow(2*Math.PI*r*nr,2)/(G*r)),'Je bent vergeten het toerental per minuut om te rekenen naar seconden (T = 60 / toerental).'),
+        e(asin(Math.min(1,vr*vr/(G*r))),'Je hebt sin⁻¹ gebruikt. F<sub>z</sub> en F<sub>mpz</sub> zijn allebei rechthoekszijden: tan⁻¹.')]});
+  } else {
+    Object.assign(o,{given:[['r',num(r)+' m'],['α',a+'°']], ask:'Bereken de snelheid v van het kwik aan de rand van de spiegel.', sym:'v', unit:'m/s', ans:vv,
+      steps: st.concat([`v² = g · r · tan α &nbsp;→&nbsp; v = √(9,81 · ${num(r)} · tan ${a}°) = <b>${fmt(vv)} m/s</b>`]),
+      errs:[e(Math.sqrt(G*r*sin(a)),'Je hebt sin α gebruikt. F<sub>z</sub> is geen schuine zijde (dat is F<sub>n</sub>): tan α = F<sub>mpz</sub> / F<sub>z</sub>.'), e(G*r*tan(a),'Je bent de wortel vergeten: dit is v².'),
+        e(Math.sqrt(G*r*Math.tan(a)),MSG.rad), e(Math.sqrt(G*r/tan(a)),'Je hebt F<sub>mpz</sub> = F<sub>z</sub> / tan α gebruikt. F<sub>mpz</sub> is overstaand: F<sub>mpz</sub> = F<sub>z</sub> · tan α.')]});
+  }
+  o.hint = 'Zelfde idee als de zweefmolen: de normaalkracht staat loodrecht op het oppervlak. Verticaal: F<sub>n,y</sub> = F<sub>z</sub>. Horizontaal: F<sub>n,x</sub> = F<sub>mpz</sub>. Daaruit volgt tan α = v² / (g·r). Daarna: v → T → toerental.';
+  o.insight = 'Omdat tan α = ω²·r/g evenredig is met r, is de helling overal precies goed voor een parabool. Daarom is de kwikspiegel vanzelf een perfecte parabolische spiegel, en bepaalt het toerental de brandpuntsafstand.';
+  o.draw = show => {
+    const cx=200, by=230, R=160, k=tan(a)/(2*R), ys = x => by - k*x*x;
+    let d=''; for (let x=-R;x<=R;x+=4) d += (x===-R?'M':'L') + (cx+x).toFixed(1) + ' ' + ys(x).toFixed(1) + ' ';
+    let s = `<path d="${d} L ${cx+R} ${by+30} L ${cx-R} ${by+30} Z" fill="#cfd5dd" stroke="#556" stroke-width="2"/>`;
+    s += `<rect x="${cx-25}" y="${by+30}" width="50" height="45" fill="#aab3bf"/>` + line({x:cx,y:40},{x:cx,y:305},'#555',1.5,'6 4') + txt(cx,314,'as','#555',12);
+    const P={x:cx+R,y:ys(R)};
+    s += line(mv(P,dir(a),-120),mv(P,dir(a),30),'#999',1.2,'4 3') + line({x:P.x-120,y:P.y},{x:P.x+20,y:P.y},'#aab',1.2,'4 3');
+    s += arc(P,70,180,180+a,'#c0392b','',0) + txt(P.x-78,P.y+24,angLab(o),'#c0392b',14,'end');
+    const Lz=70, Ln=Lz/cos(a), Tn=mv(P,dir(90+a),Ln);
+    if (show){
+      const X=mv(P,dir(180),Lz*tan(a)), Y=mv(P,dir(90),Lz);
+      s += line(X,Tn,'#9aa',1.5,'3 4') + line(Y,Tn,'#9aa',1.5,'3 4');
+      s += arrow(P,Y,C.comp,{dash:true,label:lab('F','n,y'),off:{x:22,y:4},ld:0}) + arrow(P,X,C.comp,{dash:true,w:3.5,label:lab('F','mpz'),off:{x:-14,y:-12},ld:0});
+      s += arc(P,34,90,90+a,'#c0392b','α',10);
+    }
+    s += arrow(P,Tn,C.n,{label:lab('F','n'),off:{x:-4,y:-4}}) + arrow(P,mv(P,dir(270),Lz),C.z,{label:lab('F','z'),off:{x:14,y:0}});
+    s += `<circle cx="${P.x.toFixed(1)}" cy="${P.y.toFixed(1)}" r="3.5" fill="#1c2333"/>` + txt(cx-R+10,ys(-R)-14,'kwiklaag','#555',12,'start');
+    if (a<12) s += txt(200,20,'(hoek in de tekening zoals gegeven)','#8a93a3',11);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- V2. Parallax (kleine hoeken) ---------- */
+function genParallax(not){
+  const v = pickVar(['dm','dlj','p'], not);
+  const o = {v, deep:true, rel:true, title:'Parallax van een ster (kleine hoeken)',
+    intro:'Doordat de aarde om de zon draait, lijkt een nabije ster in een halfjaar een klein beetje heen en weer te bewegen. De parallaxhoek p is de hoek bij de ster tussen de lijnen naar de zon en naar de aarde (afstand zon–aarde = 1 AE = 1,496·10<sup>11</sup> m).'};
+  const p = rint(8,80)/100, pdeg = p/3600, d = AE/tan(pdeg);
+  const conv = `Reken de parallaxhoek om naar graden: 1° = 60′ = 3600″, dus p = ${num(p)}″ / 3600 = ${fmt(pdeg)}°`;
+  const tri = `In de rechthoekige driehoek zon–aarde–ster ligt 1 AE <b>tegenover</b> p en de afstand d ligt tegen p aan. TOA: tan p = AE / d &nbsp;→&nbsp; d = AE / tan p`;
+  const small = `Kleine hoek: voor zulke kleine hoeken is tan p ≈ sin p ≈ p (in radialen). Daarom maakt het niet uit of je tan of sin gebruikt, en geldt ook d (in parsec) = 1 / p (in boogseconden).`;
+  if (v==='dm' || v==='dlj'){
+    const lj = v==='dlj', ans = lj ? d/LJ : d;
+    Object.assign(o,{given:[['p',num(p)+'″ (boogseconden)']], ask: lj ? 'Bereken de afstand d van de ster in <b>lichtjaar</b>.' : 'Bereken de afstand d van de aarde (zon) tot de ster in meter.', sym:'d', unit: lj?'lj':'m', ans,
+      steps:[conv, tri, `d = 1,496·10<sup>11</sup> / tan(${fmt(pdeg)}°) = ${fmt(d)} m`]
+        .concat(lj ? [`1 lichtjaar = 9,461·10<sup>15</sup> m, dus d = ${fmt(d)} / 9,461·10<sup>15</sup> = <b>${fmt(ans)} lj</b>`] : [`<b>d = ${fmt(d)} m</b>`]).concat([small]),
+      errs:[e((AE/tan(p))/(lj?LJ:1),'Je hebt p in boogseconden ingevuld alsof het graden zijn. Deel eerst door 3600.'),
+        e((AE/Math.tan(pdeg))/(lj?LJ:1),MSG.rad), e((AE/tan(p/60))/(lj?LJ:1),'Je hebt maar door 60 gedeeld. Boogseconden → graden: delen door 3600 (60 · 60).'),
+        e((AE*tan(pdeg))/(lj?LJ:1),MSG.mul), e(1/p,'Dat is de afstand in <b>parsec</b> (d = 1/p). Gevraagd is een andere eenheid.'), e(lj?d:NaN,'Je antwoord staat nog in meter. Reken om naar lichtjaar: deel door 9,461·10<sup>15</sup>.'), e(lj?NaN:d/LJ,'Je antwoord staat in lichtjaar; gevraagd is meter.')]});
+  } else {
+    const dlj = rint(5,60), pd = atan(AE/(dlj*LJ)), ans = pd*3600;
+    Object.assign(o,{given:[['d',dlj+' lichtjaar']], ask:'Bereken de parallaxhoek p in <b>boogseconden</b>.', sym:'p', unit:'″', ans,
+      steps:[`Reken d om naar meter: d = ${dlj} · 9,461·10<sup>15</sup> = ${fmt(dlj*LJ)} m`, tri.replace('&nbsp;→&nbsp; d = AE / tan p',''),
+        `tan p = 1,496·10<sup>11</sup> / ${fmt(dlj*LJ)} = ${fmt(AE/(dlj*LJ))} &nbsp;→&nbsp; p = tan⁻¹(…) = ${fmt(pd)}°`,
+        `Omrekenen naar boogseconden: p = ${fmt(pd)} · 3600 = <b>${fmt(ans)}″</b>`, small],
+      errs:[e(pd,'Je antwoord is in graden. Vermenigvuldig met 3600 voor boogseconden.'), e(pd*60,'Je hebt maar met 60 vermenigvuldigd (dat geeft boogminuten). Boogseconden: × 3600.'),
+        e(rad(pd)*3600,'Je rekenmachine staat waarschijnlijk op RAD: je hebt radialen × 3600 gedaan. Zet hem op DEG.'), e(rad(pd),MSG.radA), e(deg(Math.atan(AE/dlj))*3600,'Je bent vergeten de afstand om te rekenen van lichtjaar naar meter.')]});
+  }
+  o.hint = 'Drie stappen: (1) boogseconden ↔ graden met 3600, (2) tan p = AE / d, (3) eenheden goed omrekenen (m ↔ lj). Zet je rekenmachine op DEG.';
+  o.insight = 'Zelfs de dichtstbijzijnde ster (Proxima Centauri, 4,2 lj) heeft een parallax van maar 0,77″. Dat is de hoek waaronder je een euromunt ziet op ongeveer 6 km afstand!';
+  o.draw = show => {
+    const S={x:200,y:262}, St={x:200,y:42}, E1={x:85,y:262}, E2={x:315,y:262};
+    let s = `<rect width="400" height="320" fill="#0f1830"/>`;
+    s += `<ellipse cx="200" cy="262" rx="115" ry="30" fill="none" stroke="#5d6f99" stroke-dasharray="4 4"/>`;
+    s += `<circle cx="200" cy="262" r="14" fill="#ffcf40"/>` + `<circle cx="${E1.x}" cy="${E1.y}" r="7" fill="#5aa0ff"/><circle cx="${E2.x}" cy="${E2.y}" r="7" fill="#5aa0ff"/>`;
+    s += txt(E1.x,E1.y+20,'aarde (jan)','#bcd',12) + txt(E2.x,E2.y+20,'aarde (juli)','#bcd',12) + txt(200,292,'zon','#ffcf40',12);
+    s += line(E1,St,'#8aa',1.2) + line(E2,St,'#8aa',1.2) + line(S,St,'#ffcf40',1.5,'5 4');
+    s += `<polygon points="200,30 204,39 214,40 206,46 209,56 200,50 191,56 194,46 186,40 196,39" fill="#fff"/>`;
+    const ang = deg(Math.atan2(-(E2.y-St.y),E2.x-St.x));
+    s += arc(St,60,270,360+ang,'#ff7b6b', v==='p' ? 'p = ?' : `p = ${num(o.given[0][1].split('″')[0])}″`,30);
+    s += line(S,E2,'#9fe0b0',3) + txt(258,250,'1 AE','#9fe0b0',13);
+    s += txt(184,150, v==='p' ? 'd' : 'd = ?','#ffcf40',14,'end');
+    if (show) s += `<path d="M 200 ${S.y-30} L 230 ${S.y-30} L 230 ${S.y}" fill="none" stroke="#ccc" stroke-width="1"/>`;
+    s += txt(200,312,'(sterk overdreven, niet op schaal)','#8a93a3',12);
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- V3. Interferentie ---------- */
+function genInterf(not){
+  const v = pickVar(['theta','lambda','x','dx'], not);
+  const o = {v, deep:true, title:'Interferentie: tralie en dubbelspleet',
+    intro:'Laserlicht valt loodrecht op een tralie of dubbelspleet. Op een scherm zie je heldere punten (maxima). Voor een maximum van orde n geldt: d · sin θ = n · λ.'};
+  let N, lam, n, dd, th;
+  do { N = pick([300,400,500,600,750,800,1000]); lam = rint(80,140)*5; n = pick([1,1,2]); dd = 1e-3/N; } while (n*lam*1e-9/dd > 0.95);
+  th = asin(n*lam*1e-9/dd);
+  const sd = `Tralieconstante: d = 1 / ${N} mm = ${fmt(dd*1e3)} mm = ${fmt(dd)} m`;
+  if (v==='theta'){
+    o.a = th;
+    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['λ',lam+' nm'],['orde n',n]], ask:`Bereken de hoek θ waaronder het maximum van de ${n}e orde ligt.`, sym:'θ', unit:'°', ans:th, isAngle:true,
+      steps:[sd, `λ = ${lam} nm = ${fmt(lam*1e-9)} m`, `sin θ = n · λ / d = ${n} · ${fmt(lam*1e-9)} / ${fmt(dd)} = ${fmt(n*lam*1e-9/dd)}`, `θ = sin⁻¹(${fmt(n*lam*1e-9/dd)}) = <b>${fA(th)}°</b>`],
+      errs:[e(n>1?asin(lam*1e-9/dd):NaN,`Je bent de orde n = ${n} vergeten: d · sin θ = n · λ.`), e(rad(th),MSG.radA), e(atan(n*lam*1e-9/dd),'Je hebt tan⁻¹ gebruikt. De formule is d · sin θ = n · λ, dus sin⁻¹.'), e(90-th,'Je hebt de hoek met het tralie berekend. θ wordt gemeten vanaf de rechtdoorgaande straal (de normaal).')]});
+  } else if (v==='lambda'){
+    const thr = Math.round(th*10)/10, ans = dd*sin(thr)/n*1e9; o.a = thr;
+    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['θ',fA(thr)+'°'],['orde n',n]], ask:'Bereken de golflengte λ van het licht in nm.', sym:'λ', unit:'nm', ans,
+      steps:[sd, `λ = d · sin θ / n = ${fmt(dd)} · sin ${fA(thr)}° / ${n} = ${fmt(ans*1e-9)} m`, `<b>λ = ${fmt(ans)} nm</b>`],
+      errs:[e(n>1?ans*n:NaN,`Je bent vergeten te delen door de orde n = ${n}.`), e(dd*cos(thr)/n*1e9,'Je hebt cos gebruikt. De formule is d · sin θ = n · λ.'), e(dd*Math.sin(thr)/n*1e9,MSG.rad), e(ans*1e-9,'Je antwoord staat in meter. Gevraagd is nm: vermenigvuldig met 10<sup>9</sup>.'), e(dd*tan(thr)/n*1e9,'Je hebt tan gebruikt. De formule is d · sin θ = n · λ.')]});
+  } else if (v==='x'){
+    n = 1; do { N = pick([300,400,500,600,750,800]); lam = rint(80,140)*5; dd=1e-3/N; } while (lam*1e-9/dd>0.6);
+    th = asin(lam*1e-9/dd); const L = rint(50,250)/100, ans = L*tan(th); o.a = th;
+    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['λ',lam+' nm'],['L (tralie–scherm)',num(L)+' m']], ask:'Bereken de afstand x op het scherm tussen het middelste maximum en het maximum van de 1e orde.', sym:'x', unit:'m', ans,
+      steps:[sd, `sin θ = λ / d = ${fmt(lam*1e-9)} / ${fmt(dd)} = ${fmt(lam*1e-9/dd)} &nbsp;→&nbsp; θ = ${fA(th)}°`,
+        `In de driehoek tralie–scherm: L ligt tegen θ aan, x ligt tegenover θ. TOA: tan θ = x / L`,
+        `x = L · tan θ = ${num(L)} · tan ${fA(th)}° = <b>${fmt(ans)} m</b>`,
+        `Let op: bij een tralie is θ groot, dus sin θ ≠ tan θ. De kleine-hoekbenadering mag hier <b>niet</b>.`],
+      errs:[e(L*sin(th),'Je hebt x = L · sin θ gebruikt. Maar L is de aanliggende zijde, niet de schuine zijde: x = L · tan θ. (Bij een tralie is θ te groot om sin ≈ tan te nemen.)'),
+        e(L*rad(th),'Je hebt de kleine-hoekbenadering (x = L · θ) gebruikt. Bij een tralie is θ daarvoor te groot.'), e(L*lam*1e-9/dd,'Je hebt x = L · λ / d gebruikt. Dat is de kleine-hoekbenadering voor een dubbelspleet; bij een tralie is θ daarvoor te groot.'),
+        e(L*Math.tan(th),MSG.rad), e(L/tan(th),MSG.mul)]});
+  } else {
+    const ds = pick([0.10,0.15,0.20,0.25,0.30,0.40,0.50]), L = rint(10,50)/10, ans = lam*1e-9*L/(ds*1e-3)*1e3, ths = asin(lam*1e-9/(ds*1e-3)); o.a = ths;
+    Object.assign(o,{title:'Dubbelspleet (kleine hoeken)', given:[['d (spleetafstand)',num(ds)+' mm'],['λ',lam+' nm'],['L (spleet–scherm)',num(L)+' m']], ask:'Bereken de afstand Δx tussen twee naast elkaar gelegen maxima op het scherm, in mm.', sym:'Δx', unit:'mm', ans,
+      steps:[`1e orde: sin θ = λ / d = ${fmt(lam*1e-9)} / ${fmt(ds*1e-3)} = ${fmt(lam*1e-9/(ds*1e-3))} &nbsp;→&nbsp; θ = ${fmt(ths)}° — een héél kleine hoek!`,
+        `Op het scherm: tan θ = Δx / L &nbsp;→&nbsp; Δx = L · tan θ`,
+        `Bij zo'n kleine hoek geldt sin θ ≈ tan θ ≈ θ (rad). Dus Δx ≈ L · sin θ = L · λ / d`,
+        `Δx = ${num(L)} · ${fmt(lam*1e-9)} / ${fmt(ds*1e-3)} = ${fmt(ans*1e-3)} m = <b>${fmt(ans)} mm</b>`],
+      errs:[e(ans*1e-3,'Je antwoord staat in meter. Gevraagd is mm: × 1000.'), e(ans*1e3,'Je hebt waarschijnlijk d in mm laten staan of de omrekening dubbel gedaan. Reken alles eerst om naar meter.'), e(ans/2,'Je hebt de afstand tot een halve periode genomen. Naburige maxima liggen L · λ / d uit elkaar.'), e(L*(ds*1e-3)/(lam*1e-9)*1e3,'Je hebt d en λ verwisseld: Δx = L · λ / d.')]});
+  }
+  o.rel = !o.isAngle;
+  o.hint = 'Zet eerst alles in meter (nm = 10<sup>−9</sup> m, mm = 10<sup>−3</sup> m; tralie: d = 1/N). Gebruik d·sin θ = n·λ voor de hoek, en tan θ = x / L voor het scherm.';
+  o.insight = 'Bij een dubbelspleet zijn de hoeken zo klein dat sin θ ≈ tan θ, dus Δx = λL/d. Bij een tralie zijn de hoeken groot en moet je echt met θ en tan θ rekenen.';
+  o.draw = show => {
+    const gx=110, sx=360, cy=160, ang = Math.min(o.a, 26), drawAng = (v==='dx') ? 9 : ang;
+    let s = `<rect x="10" y="${cy-12}" width="50" height="24" rx="4" fill="#333"/>` + txt(35,cy+26,'laser','#555',12);
+    s += line({x:60,y:cy},{x:gx,y:cy},'#e33',3);
+    s += `<line x1="${gx}" y1="40" x2="${gx}" y2="280" stroke="#333" stroke-width="3" stroke-dasharray="3 3"/>` + txt(gx,30, v==='dx'?'dubbelspleet':'tralie','#333',12);
+    s += `<rect x="${sx}" y="20" width="10" height="280" fill="#ddd" stroke="#999"/>` + txt(sx+5,312,'scherm','#555',12);
+    const P={x:gx,y:cy}, yo=(sx-gx)*Math.tan(rad(drawAng));
+    s += line(P,{x:sx,y:cy},'#e33',1.5,'') + line(P,{x:sx,y:cy-yo},'#e33',1.5) + line(P,{x:sx,y:cy+yo},'#e33',1.5);
+    for (const y of [cy,cy-yo,cy+yo]) s += `<circle cx="${sx+5}" cy="${y.toFixed(1)}" r="5" fill="#e33"/>`;
+    s += arc(P,70,0,drawAng,'#c0392b', v==='theta' ? 'θ = ?' : 'θ',16);
+    s += line({x:gx,y:288},{x:sx,y:288},'#555',1.2) + txt((gx+sx)/2,278,'L','#555',13);
+    s += line({x:sx-14,y:cy},{x:sx-14,y:cy-yo},'#1f8a4c',2) + txt(sx-24,cy-yo/2, v==='dx'?'Δx':'x','#1f8a4c',13,'end');
+    if (v==='dx' || drawAng<o.a-0.01) s += txt(220,20,'(hoek overdreven / niet op schaal)','#8a93a3',11);
+    if (show) s += `<path d="M ${sx-30} ${cy} L ${sx-30} ${cy-14} L ${sx-14} ${cy-14}" fill="none" stroke="#999"/>`;
+    return svgWrap(s);
+  };
+  return o;
+}
+
+/* ---------- V4. Hoeken in het magneetveld ---------- */
+function genMagneet(not){
+  const v = pickVar(['FL','Bh','incl','r'], not);
+  const o = {v, deep:true, title:'Hoeken in het magneetveld'};
+  if (v==='FL'){
+    const B = rint(10,80)/100, I = rint(2,8), l = rint(5,30), a = rint(20,70), ans = B*I*(l/100)*sin(a);
+    Object.assign(o,{a, showA:true, title:'Stroomdraad schuin in een magneetveld',
+      intro:'Een rechte stroomdraad ligt in een homogeen magneetveld. De draad maakt een hoek α met de veldlijnen. De formule F<sub>L</sub> = B · I · ℓ geldt alleen als B loodrecht op de draad staat.',
+      given:[['B',num(B)+' T'],['I',I+' A'],['ℓ (in het veld)',l+' cm'],['α',a+'°']], ask:'Bereken de grootte van de lorentzkracht F<sub>L</sub> op de draad.', sym:F('L'), unit:'N', ans,
+      steps:[`Ontbind B in een component <b>langs</b> de draad (B<sub>∥</sub>) en <b>loodrecht</b> op de draad (B<sub>⊥</sub>). Alleen B<sub>⊥</sub> levert een lorentzkracht.`,
+        `B is de schuine zijde; B<sub>⊥</sub> ligt tegenover α (α zit tussen draad en veld). SOS: B<sub>⊥</sub> = B · sin α = ${num(B)} · sin ${a}° = ${fmt(B*sin(a))} T`,
+        `ℓ = ${l} cm = ${num(l/100)} m`,
+        `F<sub>L</sub> = B<sub>⊥</sub> · I · ℓ = ${fmt(B*sin(a))} · ${I} · ${num(l/100)} = <b>${fmt(ans)} N</b>`,
+        `Richting (rechterhand, Ik Ben Lorentz): F<sub>L</sub> staat loodrecht op draad én veld, hier het papier in (⊗).`],
+      errs:[e(B*I*(l/100)*cos(a),'Je hebt cos gebruikt. De component van B loodrecht op de draad ligt tegenover α: sin.'), e(B*I*l/100,'Je hebt F<sub>L</sub> = B·I·ℓ gebruikt zonder rekening te houden met de hoek. Alleen B<sub>⊥</sub> = B · sin α telt.'),
+        e(B*I*l*sin(a),'Je bent vergeten ℓ om te rekenen van cm naar m.'), e(B*I*(l/100)*Math.sin(a),MSG.rad)]});
+    o.hint = 'Alleen de component van B loodrecht op de stroom geeft een kracht. Is α de hoek tussen draad en veld, dan is dat B · sin α.';
+    o.insight = 'Ligt de draad evenwijdig aan het veld (α = 0°), dan is F<sub>L</sub> = 0. Staat hij er loodrecht op (α = 90°), dan is F<sub>L</sub> maximaal.';
+    o.draw = show => {
+      let s=''; for (let y=45;y<=285;y+=48) s += arrow({x:15,y},{x:390,y},'#9db8ea',{w:1.5});
+      s += txt(392,30,`B = ${num(B)} T`,'#2f6fd6',14,'end');
+      const O={x:200,y:165}, d1=mv(O,dir(a),140), d2=mv(O,dir(a+180),140);
+      s += line(d2,d1,'#1f8a4c',5) + arrow(mv(O,dir(a),40),mv(O,dir(a),95),C.I,{w:3,label:'I',off:{x:-10,y:-4}});
+      s += line(O,{x:330,y:165},'#2f6fd6',1.5,'4 4') + arc(O,46,0,a,'#c0392b',angLab(o),30);
+      if (show){
+        const L=110, Bv=mv(O,dir(0),L), Bpar=mv(O,dir(a),L*cos(a)), Bperp=mv(O,dir(a-90),L*sin(a));
+        s += arrow(O,Bv,C.B,{w:3.5,label:'B',off:{x:6,y:12}}) + line(Bpar,Bv,'#9aa',1.5,'3 4') + line(Bperp,Bv,'#9aa',1.5,'3 4');
+        s += arrow(O,Bperp,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>'});
+        s += `<circle cx="120" cy="245" r="13" fill="#fff" stroke="#d0342c" stroke-width="2.5"/><line x1="111" y1="236" x2="129" y2="254" stroke="#d0342c" stroke-width="2.5"/><line x1="129" y1="236" x2="111" y2="254" stroke="#d0342c" stroke-width="2.5"/>` + txt(140,245,lab('F','L')+' het papier in','#d0342c',13,'start');
+      }
+      return svgWrap(s);
+    };
+  } else if (v==='Bh' || v==='incl'){
+    const B = rint(46,52), i = rint(60,72), bh = B*cos(i), bv = B*sin(i);
+    Object.assign(o,{a:i, title:'Aardmagnetisch veld en inclinatie',
+      intro:'Het magnetisch veld van de aarde loopt in Nederland schuin de grond in. De hoek tussen de veldrichting en de horizontaal heet de <b>inclinatie</b> i. Een gewoon kompas wijst alleen in de richting van de horizontale component B<sub>h</sub>.'});
+    if (v==='Bh'){
+      const ans = bh; o.showA = true;
+      Object.assign(o,{given:[['B',B+' µT'],['i',i+'°']], ask:'Bereken de horizontale component B<sub>h</sub> van het aardmagnetisch veld.', sym:'B<sub>h</sub>', unit:'µT', ans,
+        steps:['B is de schuine zijde. B<sub>h</sub> ligt langs de grond, tegen de hoek i aan → aanliggend.', `CAS: B<sub>h</sub> = B · cos i = ${B} · cos ${i}° = <b>${fmt(ans)} µT</b>`,
+          `De verticale component is B<sub>v</sub> = B · sin i = ${fmt(bv)} µT: groter dan B<sub>h</sub>!`],
+        errs:[e(bv,'Je hebt sin gebruikt; dat geeft de verticale component. De horizontale component ligt tegen i aan: cos.'), e(B*Math.cos(i),MSG.rad), e(B/cos(i),MSG.mul)]});
+    } else {
+      const bhr = rs(bh), bvr = rs(bv), ans = atan(bvr/bhr); o.showA=false;
+      Object.assign(o,{given:[['B<sub>h</sub>',fmt(bhr)+' µT'],['B<sub>v</sub>',fmt(bvr)+' µT']], ask:'Bereken de inclinatie i.', sym:'i', unit:'°', ans, isAngle:true,
+        steps:['B<sub>v</sub> ligt tegenover i, B<sub>h</sub> ligt ertegen aan. Je kent twee rechthoekszijden → TOA.', `tan i = B<sub>v</sub> / B<sub>h</sub> = ${fmt(bvr)} / ${fmt(bhr)} = ${fmt(bvr/bhr)}`, `i = tan⁻¹(${fmt(bvr/bhr)}) = <b>${fA(ans)}°</b>`],
+        errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA)]});
+    }
+    o.hint = 'De inclinatie i is de hoek tussen het veld en de <b>horizontaal</b>. Horizontale component: B · cos i. Verticale component: B · sin i.';
+    o.insight = 'Aan de magnetische polen is i = 90° en heeft een kompas geen horizontale component meer om op te richten. Op de evenaar is i ≈ 0°.';
+    o.draw = show => {
+      const O={x:110,y:120}, L=180, T=mv(O,dir(-i),L);
+      let s = `<rect x="0" y="120" width="400" height="200" fill="#efe6d6"/>` + line({x:0,y:120},{x:400,y:120},'#8a7350',2);
+      s += txt(370,104,'noord →','#555',13,'end') + txt(30,104,'zuid','#555',13,'start');
+      s += line(O,{x:360,y:120},'#aab',1.5,'4 4') + arc(O,52,-i,0,'#c0392b',angLab(o,'i',i),32);
+      {
+        const X=mv(O,dir(0),L*cos(i)), Y=mv(O,dir(-90),L*sin(i));
+        const bhv = v==='incl'?rs(bh):bh, bvv = v==='incl'?rs(bv):bv, BH = (show||v==='incl') ? ` = ${fmtS(bhv)} µT` : ' = ?', BV = (show||v==='incl') ? ` = ${fmtS(bvv)} µT` : '';
+        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+        s += arrow(O,X,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">h</tspan>'+BH,off:{x:-46,y:-16},ld:0,size:13}) + arrow(O,Y,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">v</tspan>'+BV,off:{x:BV?-44:-16,y:0},ld:0,size:13});
+      }
+      s += arrow(O,T,C.B,{w:3.5,label:(v==='Bh'||show)?`B = ${fmtS(v==='Bh'?B:Math.hypot(rs(bh),rs(bv)))} µT`:'B',off:{x:30,y:0},size:13});
+      return svgWrap(s);
+    };
+  } else {
+    const prot = Math.random()<0.6, m = prot?MP:ME, nm = prot?'proton':'elektron';
+    const vv = prot ? rint(5,40)*1e5 : rint(5,40)*1e6, B = prot ? rint(5,50)/100 : rint(2,20)/1000, a = rint(20,70);
+    const vp = vv*sin(a), ans = m*vp/(B*QE);
+    Object.assign(o,{a, showA:true, title:'Geladen deeltje schuin in een magneetveld',
+      intro:`Een ${nm} komt met snelheid v een homogeen magneetveld binnen, onder een hoek α met de veldlijnen. Het deeltje beschrijft een spiraalbaan (helix).`,
+      given:[['v',fmt(vv)+' m/s'],['B',fmt(B)+' T'],['α',a+'°'],['m',fmt(m)+' kg'],['q',fmt(QE)+' C']], ask:'Bereken de straal r van de cirkelbeweging (gezien langs de veldlijnen).', sym:'r', unit:'m', ans, rel:true,
+      steps:[`Ontbind v in een component langs B (v<sub>∥</sub>) en loodrecht op B (v<sub>⊥</sub>). Alleen v<sub>⊥</sub> geeft een lorentzkracht; v<sub>∥</sub> blijft constant.`,
+        `v is de schuine zijde, v<sub>⊥</sub> ligt tegenover α. SOS: v<sub>⊥</sub> = v · sin α = ${fmt(vv)} · sin ${a}° = ${fmt(vp)} m/s`,
+        `De lorentzkracht levert de middelpuntzoekende kracht: B · q · v<sub>⊥</sub> = m · v<sub>⊥</sub>² / r &nbsp;→&nbsp; r = m · v<sub>⊥</sub> / (B · q)`,
+        `r = ${fmt(m)} · ${fmt(vp)} / (${fmt(B)} · ${fmt(QE)}) = <b>${fmt(ans)} m</b>`,
+        `Door v<sub>∥</sub> = v · cos α = ${fmt(vv*cos(a))} m/s schuift de cirkel op langs de veldlijnen: een spiraal.`],
+      errs:[e(m*vv/(B*QE),'Je hebt de hele snelheid v gebruikt. Alleen de component loodrecht op B (v · sin α) zorgt voor de cirkelbeweging.'), e(m*vv*cos(a)/(B*QE),'Je hebt cos gebruikt; dat geeft v<sub>∥</sub> (langs het veld). Voor de cirkel heb je v<sub>⊥</sub> = v · sin α nodig.'), e(m*vv*Math.sin(a)/(B*QE),MSG.rad), e((prot?ME:MP)*vp/(B*QE),'Je hebt de verkeerde massa gebruikt (proton ↔ elektron).')]});
+    o.hint = 'Splits v in v<sub>⊥</sub> = v · sin α (geeft de cirkel) en v<sub>∥</sub> = v · cos α (schuift langs het veld). Gebruik daarna F<sub>L</sub> = F<sub>mpz</sub>.';
+    o.insight = 'Zo ontstaat het noorderlicht: geladen deeltjes van de zon draaien in spiralen langs de veldlijnen van de aarde naar de polen.';
+    o.draw = show => {
+      let s=''; for (let y=40;y<=290;y+=50) s += arrow({x:15,y},{x:390,y},'#9db8ea',{w:1.5});
+      s += txt(392,25,`B = ${fmtS(B)} T`,'#2f6fd6',14,'end');
+      const P={x:110,y:220}, L=150, T=mv(P,dir(a),L);
+      s += `<circle cx="${P.x}" cy="${P.y}" r="8" fill="${prot?'#d0342c':'#2f6fd6'}"/>` + txt(P.x-16,P.y+16,prot?'+':'−','#333',16);
+      s += line(P,{x:330,y:220},'#aab',1.5,'4 4') + arc(P,46,0,a,'#c0392b',angLab(o),30);
+      if (show){
+        const X=mv(P,dir(0),L*cos(a)), Y=mv(P,dir(90),L*sin(a));
+        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+        s += arrow(P,X,C.comp,{dash:true,label:'v<tspan baseline-shift="sub" font-size="0.72em">∥</tspan>',off:{x:-20,y:16},ld:0}) + arrow(P,Y,C.comp,{dash:true,label:'v<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>',off:{x:-16,y:0},ld:0});
+        let hp=''; for (let t=0;t<=4*Math.PI;t+=0.15){ const x=250+t*9, y=110+28*Math.cos(t), yy=y; hp+=(t===0?'M':'L')+x.toFixed(1)+' '+yy.toFixed(1)+' '; }
+        s += `<path d="${hp}" fill="none" stroke="#e07b00" stroke-width="1.5" stroke-dasharray="3 2"/>` + txt(310,62,'helix (zijaanzicht)','#e07b00',11);
+      }
+      s += arrow(P,T,C.v,{w:3.5,label:'v'});
+      return svgWrap(s);
+    };
+  }
+  return o;
+}
+
+/* =====================================================================
+   APP
+   ===================================================================== */
+const SCEN = [
+  {id:'loodrecht', name:'Twee loodrechte krachten', gen:genLoodrecht, lvl:1},
+  {id:'ontbinden', name:'Kracht ontbinden', gen:genOntbinden, lvl:1},
+  {id:'lamp',      name:'Lamp aan plafond',  gen:genLamp, lvl:2},
+  {id:'sleep',     name:'Twee sleepboten',   gen:genSleep, lvl:2},
+  {id:'opzij',     name:'Blokje opzij',      gen:genOpzij, lvl:2},
+  {id:'helling',   name:'Helling',           gen:genHelling, lvl:2},
+  {id:'slee',      name:'Slee trekken',      gen:genSlee, lvl:2},
+  {id:'koord',     name:'Koorddanser',       gen:genKoord, lvl:2},
+  {id:'zweef',     name:'Zweefmolen', gen:genZweef, lvl:2},
+  {id:'lading',    name:'Geladen balletjes', gen:genLading, lvl:2},
+  {id:'ongelijk',  name:'Ongelijke touwen',  gen:genOngelijk, deep:true, lvl:3},
+  {id:'kwik',      name:'Kwikspiegel', gen:genKwik, deep:true, lvl:3},
+  {id:'parallax',  name:'Parallax',          gen:genParallax, deep:true, lvl:3},
+  {id:'interf',    name:'Interferentie',     gen:genInterf,   deep:true, lvl:3},
+  {id:'magneet',   name:'Magneetveld',       gen:genMagneet,  deep:true, lvl:3},
+];
+const sel = new Set(SCEN.map(s=>s.id));
+let level = 1, cur = null, curScen = null, answered = false;
+const LVL = ['', 'Niveau 1 · basis', 'Niveau 2 · toegepast', 'Niveau 3 · verdieping'];
+function renderLevels(){
+  const box = $('levels'); box.innerHTML = '';
+  for (const l of [1,2,3]){
+    const b = document.createElement('button'); b.type='button';
+    b.className = 'lvl l'+l + (l===level?' on':''); b.textContent = LVL[l];
+    b.onclick = () => { level = l; renderLevels(); renderChips(); newQ(false); };
+    box.appendChild(b);
+  }
+}
+const score = {good:0, tot:0, streak:0, best:0};
+const $ = id => document.getElementById(id);
+
+function renderChips(){
+  const box = $('chips'); box.innerHTML = '';
+  const avail = SCEN.filter(s => s.lvl === level);
+  const allOn = avail.every(s => sel.has(s.id));
+  const all = document.createElement('span');
+  all.className = 'chip all' + (allOn?' on':''); all.textContent = 'Alles';
+  all.onclick = () => { if (allOn){ sel.clear(); sel.add(avail[0].id); } else avail.forEach(s=>sel.add(s.id)); renderChips(); };
+  box.appendChild(all);
+  for (const s of avail){
+    const c = document.createElement('span');
+    c.className = 'chip' + (s.lvl===3?' deep':'') + (sel.has(s.id)?' on':'');
+    c.innerHTML = s.name;
+    c.onclick = () => {
+      if (sel.has(s.id)){ if ([...sel].filter(id=>avail.some(a=>a.id===id)).length>1) sel.delete(s.id); }
+      else sel.add(s.id);
+      renderChips();
+    };
+    box.appendChild(c);
+  }
+}
+
+function newQ(same){
+  let sc;
+  if (same && curScen) sc = curScen;
+  else {
+    let pool = SCEN.filter(s => s.lvl === level && sel.has(s.id));
+    if (!pool.length) pool = SCEN.filter(s => s.lvl === level);
+    const others = pool.filter(s => s !== curScen);
+    sc = pick(others.length ? others : pool);
+  }
+  cur = sc.gen(same && cur ? cur.v : null);
+  curScen = sc; answered = false;
+  render();
+}
+
+function render(){
+  const o = cur;
+  $('qTag').textContent = LVL[curScen.lvl];
+  $('qTag').className = 'tag' + (curScen.lvl===3 ? ' deep' : '');
+  $('qTitle').textContent = o.title;
+  $('qIntro').innerHTML = o.intro; $('qIntro').style.display = o.intro ? '' : 'none';
+  $('qGiven').innerHTML = '<li style="background:none;border:none;padding-left:0;color:var(--muted)">Gegeven:</li>' + o.given.map(([k,v]) => `<li>${k} = ${v}</li>`).join('');
+  $('qGiven').style.display = curScen.lvl===1 ? 'none' : '';
+  $('qAsk').innerHTML = 'Gevraagd: ' + o.ask;
+  $('qSym').innerHTML = o.sym;
+  $('qUnit').innerHTML = o.unit;
+  $('ans').value = ''; $('ans').disabled = false; $('btnCheck').disabled = false;
+  $('btnHelp').style.display = ''; $('btnSkip').style.display = ''; $('help').innerHTML = '';
+  $('msg').textContent = ''; $('feedback').innerHTML = '';
+  $('fig').innerHTML = o.draw(false);
+  $('figcap').innerHTML = '';
+  $('ans').focus();
+}
+
+function parseAns(str){
+  let s = String(str).trim().toLowerCase().replace(/,/g,'.').replace(/\s+/g,'').replace(/−/g,'-');
+  s = s.replace(/(°|graden|kn|nm|mm|µt|ut|lj|n|m|t|″|"|s)$/,'');
+  s = s.replace(/[·×x*]10\^?\(?([+-]?\d+)\)?$/,'e$1');
+  s = s.replace(/^10\^\(?([+-]?\d+)\)?$/,'1e$1');
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+function close(u, ref, o){
+  if (!isFinite(ref) || !isFinite(u)) return false;
+  if (o.isAngle && !o.rel) return Math.abs(u-ref) <= 1.0;
+  return Math.abs(u-ref) <= 0.02*Math.abs(ref);
+}
+const showAns = (x,o) => (o.isAngle && !o.rel) ? fA(x) : fmt(x);
+
+function check(giveUp){
+  if (answered) return;
+  const o = cur; let u = NaN;
+  if (!giveUp){
+    u = parseAns($('ans').value);
+    if (!isFinite(u)){ $('msg').textContent = 'Vul een getal in (bijvoorbeeld 12,5 of 3,2·10^5).'; return; }
+  }
+  answered = true;
+  const ok = !giveUp && close(u, o.ans, o);
+  let diag = null;
+  if (!ok && !giveUp) diag = o.errs.find(er => isFinite(er.v) && !close(er.v, o.ans, o) && close(u, er.v, o));
+  score.tot++; if (ok){ score.good++; score.streak++; score.best = Math.max(score.best, score.streak); } else score.streak = 0;
+  $('sGood').textContent = score.good; $('sTot').textContent = score.tot; $('sStreak').textContent = score.streak; $('sBest').textContent = score.best;
+
+  $('ans').disabled = true; $('btnCheck').disabled = true; $('btnHelp').style.display = 'none'; $('btnSkip').style.display = 'none'; $('help').innerHTML = ''; $('msg').textContent = '';
+  $('fig').innerHTML = cur.draw(true);
+  $('figcap').innerHTML = 'Groen gestippeld: de componenten. Grijze stippellijnen maken de rechthoekige driehoek af.';
+
+  const ansTxt = `${o.sym} = ${showAns(o.ans,o)} ${o.unit}`;
+  let h = '';
+  if (ok) h += `<div class="banner good">✔ Goed zo!<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; exact: ${ansTxt}</small></div>`;
+  else if (giveUp) h += `<div class="banner bad">Geen probleem, hier is de uitwerking.<small>Antwoord: ${ansTxt}</small></div>`;
+  else h += `<div class="banner bad">✘ Helaas, niet goed.<small>Jouw antwoord: ${showAns(u,o)} ${o.unit} &nbsp;·&nbsp; juiste antwoord: ${ansTxt}</small></div>`;
+  if (diag) h += `<div class="diag"><b>Wat ging er mis?</b><br>${diag.msg}</div>`;
+  h += `<h3>Zo had je het kunnen doen</h3><ol class="steps">${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  h += `<h3>Zo ga je verder</h3><div class="next">`;
+  if (ok){
+    h += `${o.insight}<ul><li>Probeer <b>Zelfde situatie, andere vraag</b>: reken nu bijvoorbeeld de hoek of een andere component uit.</li><li>Lukt het steeds? Ga dan naar ${level<3?'het volgende niveau':'een andere situatie'}.</li></ul>`;
+  } else {
+    h += `<b>Tip:</b> ${o.hint}<ul>
+      <li>Teken de rechthoekige driehoek in je schrift. Zet de bekende waarden erbij en markeer wat gevraagd wordt.</li>
+      <li>Schrijf eerst de formule op (bijv. sin α = O / S), en vul pas daarna in.</li>
+      <li>Controleer: rekenmachine op <b>DEG</b>? Een component is altijd kleiner dan de kracht zelf.</li>
+      <li>Doe nu een nieuwe opgave van <b>dezelfde situatie</b> om het te oefenen.</li></ul>`;
+  }
+  h += `</div><div class="btnrow"><button type="button" id="btnNext">Nieuwe opgave →</button><button type="button" class="ghost" id="btnSame">Zelfde situatie, andere vraag</button></div>`;
+  $('feedback').innerHTML = h;
+  $('btnNext').onclick = () => newQ(false);
+  $('btnSame').onclick = () => newQ(true);
+  $('btnNext').focus();
+}
+
+$('ansForm').addEventListener('submit', ev => { ev.preventDefault(); check(false); });
+$('btnHelp').addEventListener('click', () => {
+  if ($('help').innerHTML){ $('help').innerHTML = ''; return; }
+  $('help').innerHTML = `<div class="help"><b>Stappenplan</b><ol>
+    <li>Bekijk de tekening: welke kracht is de <b>schuine zijde</b>? (Dat is altijd de kracht zelf, nooit een component.)</li>
+    <li>Zoek de rechthoekige driehoek met de hoek die je kent of zoekt.</li>
+    <li>Ligt de component die je kent of zoekt <b>tegen</b> de hoek aan (aanliggend) of <b>tegenover</b> de hoek (overstaand)?</li>
+    <li>Kies: overstaand + schuin → sin (SOS), aanliggend + schuin → cos (CAS), overstaand + aanliggend → tan (TOA).</li>
+    <li>Schrijf de formule op, vul in en reken uit. Zoek je een hoek? Gebruik dan sin⁻¹, cos⁻¹ of tan⁻¹. Rekenmachine op DEG!</li>
+  </ol><div style="margin-top:6px"><b>Tip voor deze opgave:</b> ${cur.hint}</div></div>`;
+});
+$('btnSkip').addEventListener('click', () => newQ(false));
+
+renderLevels();
+renderChips();
+newQ(false);
+</script>
+</body>
+</html>
