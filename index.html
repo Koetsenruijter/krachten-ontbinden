@@ -224,7 +224,7 @@ function arrow(p,q,col,o={}){
   const dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy); if (len<2) return '';
   const ux=dx/len, uy=dy/len, h=Math.min(13,len*0.45), w=h*0.42;
   const b={x:q.x-ux*h, y:q.y-uy*h}, n={x:-uy, y:ux};
-  let s = line(p,b,col,o.w||3,o.dash?'7 5':'');
+  let s = line(p,b,col,o.w||(o.dash?2.5:3),'');   // componenten: doorgetrokken, iets dunner
   s += `<polygon points="${q.x.toFixed(1)},${q.y.toFixed(1)} ${(b.x+n.x*w).toFixed(1)},${(b.y+n.y*w).toFixed(1)} ${(b.x-n.x*w).toFixed(1)},${(b.y-n.y*w).toFixed(1)}" fill="${col}"/>`;
   if (o.label){
     const off = o.off || {x:0,y:0}, d = o.ld==null ? 16 : o.ld;
@@ -660,7 +660,7 @@ function genHelling(not){
     if (VIS(o,show,'par') && !show) s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}});
     if (show){
       s += line(Tpar,Tz,'#9aa',1.5,'3 4') + line(Tperp,Tz,'#9aa',1.5,'3 4');
-      s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}}) + arrow(Cc,Tperp,C.comp,{dash:true,label:FV(o,show,'perp',lab('F','z,⊥')),off:{x:40,y:4}});
+      s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}}) + arrow(Cc,Tperp,C.comp,{dash:true}) + (() => { const M=mv(Cc,dir(270+a),L*cos(a)*0.6), d=dir(a); return txt(M.x+d.x*12, M.y+d.y*12, FV(o,show,'perp',lab('F','z,⊥')), C.comp, 13, 'start'); })();
       s += arc(Cc,34,270,270+a,'#c0392b','α',11);
     }
     s += arrow(Cc,Tz,C.z,{}) + txt(Tz.x-8,Tz.y+14,FV(o,show,'z',lab('F','z')),C.z,13,'end');
