@@ -18,7 +18,7 @@ Knoppen en opties:
 - **Uitleg**: klapt een kaart open met de werkwijze, de niveaus, SOS CAS TOA, het stappenplan en tips voor het invullen.
 - **Stappenplan**: algemeen stappenplan plus een tip voor deze opgave, zonder het antwoord te verklappen.
 - **Opgave overslaan**: nieuwe opgave, telt niet mee in de score.
-- **Constructie tonen** (vinkje onder de tekening): laat de componenten zien en markeert de rechthoekige driehoek met een rechte-hoekje en de letters S (schuin), A (aanliggend) en O (overstaand). Het vinkje blijft aan staan bij volgende opgaven.
+- **Constructie tonen** (vinkje bovenaan): laat de componenten en een rechte-hoekje zien. Onder de tekening staat de rechthoekige driehoek nog een keer apart, met de hoek en bij elke zijde wat het is (S = schuin, A = aanliggend, O = overstaand). Bij de helling staan daar de hellingdriehoek en de krachtendriehoek onder elkaar, zodat je ziet dat ze gelijkvormig zijn. Bij situaties waarin de hoek uit afstanden volgt, staat ook de driehoek met de afstanden erbij. Het vinkje blijft aan staan bij volgende opgaven.
 - **Zelfde situatie, andere vraag**: dezelfde situatie, maar nu wordt iets anders gevraagd.
 - **Situaties kiezen** (uitklapmenu): situaties binnen een niveau aan- of uitzetten.
 
@@ -28,17 +28,18 @@ Knoppen en opties:
 |---|---|
 | **1 · basis** | Alleen krachten en hoeken, zonder context of tekst. Twee loodrechte krachten (hoek met sin, cos of tan) en een kracht ontbinden in een assenstelsel. |
 | **2 · toegepast** | Lamp aan twee touwen, twee sleepboten (parallellogrammethode), blokje opzij getrokken, blok op een helling, slee trekken, koorddanser, zweefmolen (F<sub>mpz</sub>), geladen balletjes (F<sub>el</sub>). |
-| **3 · verdieping** | Lamp aan ongelijke touwen, kwikspiegel-telescoop, parallax (kleine hoeken), interferentie (tralie en dubbelspleet), hoeken in het magneetveld. |
+| **3 · uitdagend** | Lamp aan ongelijke touwen (twee evenwichtsvergelijkingen), verkeerslicht aan een kabel, krat met een touw de helling op trekken (twee keer ontbinden), reclamebord aan een muur met stang en schuine kabel. Bij de laatste drie bereken je eerst de hoek uit afstanden en daarmee de kracht, of andersom. |
 
 Elke situatie heeft meerdere vraagvarianten (component, hoek of kracht gevraagd) met willekeurige getallen, dus de opgaven zijn eindeloos. Bij niveau 1 en 2 staan alle gegevens in de tekening. Bij niveau 3 staat er ook een lijstje met gegevens, omdat niet alles in de tekening past.
 
 ## Variatie in de tekeningen
 
 - Elke opgave komt willekeurig gewoon of links-rechts gespiegeld.
-- Waar geen zwaartekracht meespeelt (twee loodrechte krachten, kracht ontbinden, sleepboten, interferentie) kan de tekening ook boven-onder gespiegeld zijn. Bij kracht ontbinden blijft de x-as naar rechts en de y-as omhoog wijzen; de kracht staat dan in een ander kwadrant.
-- Het magneetveld wordt niet gespiegeld, omdat de richting van de lorentzkracht dan niet meer zou kloppen.
+- Waar geen zwaartekracht meespeelt (twee loodrechte krachten, kracht ontbinden, sleepboten) kan de tekening ook boven-onder gespiegeld zijn. Bij kracht ontbinden blijft de x-as naar rechts en de y-as omhoog wijzen; de kracht staat dan in een ander kwadrant.
+- Componenten beginnen altijd in het aangrijpingspunt van de kracht.
 - Teksten in de tekening blijven altijd leesbaar.
-- Heel kleine hoeken (geladen balletjes, koorddanser, kwikspiegel) worden groter getekend, met de melding "(hoek overdreven getekend)". De getallen kloppen gewoon.
+- Heel kleine hoeken (geladen balletjes, koorddanser, verkeerslicht aan een kabel) worden groter getekend, met een melding in de tekening. De getallen kloppen gewoon.
+- Alle pijlen zijn doorgetrokken; componenten zijn groen en iets dunner dan de krachten zelf.
 
 ## Feedback
 

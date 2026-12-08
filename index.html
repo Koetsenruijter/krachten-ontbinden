@@ -231,11 +231,27 @@ function arrow(p,q,col,o={}){
   }
   return s;
 }
-function arc(c,r,a1,a2,col='#c0392b',label='',lr=14){
+function arc(c,r,a1,a2,col='#c0392b',label='',lr=14,mode='auto'){
+  r = Math.min(r, 30);   // boogje dicht bij de hoek
   const p1=mv(c,dir(a1),r), p2=mv(c,dir(a2),r), large=(a2-a1)>180?1:0;
   let s=`<path d="M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${large} 0 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"/>`;
-  if (label){ const m=mv(c,dir((a1+a2)/2),r+lr); s+=txt(m.x,m.y,label,col,14); }
-  return s;
+  if (!label) return s;
+  const n = String(label).replace(/<[^>]+>/g,'').length, w = n*14*0.58, h = 17;
+  const ext = v => (w/2)*Math.abs(v.x) + (h/2)*Math.abs(v.y);
+  // 1. binnen de hoek, op de bissectrice, als het label daar past
+  const u = dir((a1+a2)/2), half = Math.min(a2-a1,170)/2, along = ext(u), perp = (w/2)*Math.abs(u.y) + (h/2)*Math.abs(u.x);
+  let d = r + 6 + along; if (half < 75) d = Math.max(d, perp/Math.tan(rad(half)) + along);
+  const isRef = a => Math.abs(((a%90)+90)%90) < 0.5 || Math.abs(((a%90)+90)%90 - 90) < 0.5;
+  let leg = null;
+  if (mode==='out1') leg = 1; else if (mode==='out2') leg = 2;
+  else if (mode==='auto' && d > r + 6 + along + 12){ if (isRef(a1) && !isRef(a2)) leg = 1; else if (isRef(a2) && !isRef(a1)) leg = 2; else if (isRef(a1)) leg = 1; }
+  if (!leg){ const m = mv(c,u,Math.min(d, r + along + 110)); return s + txt(m.x,m.y,label,col,14); }
+  // 2. buiten de hoek, naast een been, vlak bij het boogje
+  const e = dir(leg===1 ? a1 : a2), f = dir(leg===1 ? a2 : a1);
+  let nv = {x:-e.y, y:e.x}; if (nv.x*f.x + nv.y*f.y > 0) nv = {x:-nv.x, y:-nv.y};
+  const pt = mv(mv(c,e,r*0.75), nv, ext(nv) + 5);
+  pt.x = Math.max(w/2+3, Math.min(397-w/2, pt.x));   // binnen de tekening houden
+  return s + txt(pt.x, pt.y, label, col, 14);
 }
 function ceiling(x1,x2,y){
   let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#444" stroke-width="3"/>`;
@@ -245,6 +261,7 @@ function ceiling(x1,x2,y){
 let MIR = null;   // {mx, my}: tekening spiegelen (links-rechts / boven-onder); teksten blijven leesbaar
 function svgWrap(inner, h=320, extra=''){
   LBL = [];
+  { const T = []; inner = inner.replace(/<text\b[^>]*>[\s\S]*?<\/text>/g, m => { T.push(m); return ''; }); inner += T.join(''); }   // teksten bovenop
   if (MIR && (MIR.mx || MIR.my)){
     const mx = MIR.mx, my = MIR.my;
     inner = inner.replace(/<text ([^>]*?)x="([-\d.]+)" y="([-\d.]+)"([^>]*?)text-anchor="(\w+)"/g, (m,pre,x,y,mid,anc) => {
@@ -381,7 +398,7 @@ function genOntbinden(not){
       if (VIS(o,show,'x')) s += arrow(O,X,C.comp,{dash:true}) + txt((O.x+X.x)/2,O.y+20,FV(o,show,'x',lab('F','x')),C.comp,14);
       if (VIS(o,show,'y')) s += arrow(O,Y,C.comp,{dash:true}) + txt(O.x-10,(O.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,14,'end'); }
     s += arrow(O,T,C.s,{w:3.5,label:FV(o,show,'F','F')});
-    s += arc(O,46,0,a,'#c0392b',angLab(o),30);
+    s += arc(O,46,0,a,'#c0392b',angLab(o),30,'in');
     if (show==='c') s += triC(O,mv(O,dir(0),L*cos(a)),T,{n:{S:'F',A:lab('F','x'),O:lab('F','y')}});
     return svgWrap(s,320,axes);
   };
@@ -476,7 +493,7 @@ function genLamp(not){
     const A1={x:200-L*sin(a),y:top}, A2={x:200+L*sin(a),y:top};
     let s = ceiling(20,380,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
     s += line(A1,{x:A1.x,y:A1.y+80},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+80},'#aab',1.5,'4 4');
-    s += arc(A1,50,270,270+a,'#c0392b','α',12) + arc(A2,50,270-a,270,'#c0392b','',0) + txt(A2.x+8,A2.y+64,angLab(o),'#c0392b',14,'start');
+    s += arc(A1,50,270,270+a,'#c0392b','α',12) + arc(A2,50,270-a,270,'#c0392b',angLab(o),12);
     s += `<path d="M ${200-16} ${lamp.y+4} L ${200+16} ${lamp.y+4} L ${200+8} ${lamp.y-10} L ${200-8} ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
     const Lz = Math.min(125, 278-lamp.y), k = Lz/fz, lf = Math.min(140, fs*k);
     const T2 = mv(lamp,dir(90-a),lf), T1 = mv(lamp,dir(90+a),lf);
@@ -499,7 +516,7 @@ function genLamp(not){
 /* ---------- 3. Twee sleepboten ---------- */
 function genSleep(not){
   const v = pickVar(['Fres','F','alpha','Fperp'], not);
-  const a = rint(18,50), Fk = rint(12,60);
+  const a = rint(20,50), Fk = rint(12,60);
   const o = {v, a, showA:true, title:'Twee sleepboten',
     intro:'Twee sleepboten trekken een schip de haven uit (bovenaanzicht). Ze trekken allebei even hard, elk onder een hoek α met de vaarrichting.'};
   const fr = 2*Fk*cos(a);
@@ -552,7 +569,7 @@ function genSleep(not){
     const B1 = mv(bow,dir(a),L), B2 = mv(bow,dir(-a),L);
     s += line(bow,B1,'#555',1.5) + line(bow,B2,'#555',1.5);
     for (const [B,ang] of [[B1,a],[B2,-a]]) s += `<g transform="translate(${B.x.toFixed(1)} ${B.y.toFixed(1)}) rotate(${-ang})"><path d="M -6 -9 L 22 -9 Q 32 0 22 9 L -6 9 Z" fill="#f2a33a" stroke="#8a5a12" stroke-width="1.5"/></g>`;
-    s += arc(bow,40,0,a,'#c0392b',angLab(o),30) + arc(bow,40,-a,0,'#c0392b','α',12);
+    s += arc(bow,40,0,a,'#c0392b',angLab(o),30,v==='Fperp'?'in':'out2') + arc(bow,40,-a,0,'#c0392b','α',12,'out1');
     const lf=130, T1=mv(bow,dir(a),lf), T2=mv(bow,dir(-a),lf);
     const X=mv(bow,dir(0),lf*cos(a));
     if (VIS(o,show,'res')){ const Tr=mv(bow,dir(0),2*lf*cos(a)); s += arrow(bow,Tr,C.res,{w:3.5}) + txt(Tr.x,bow.y+16,FV(o,show,'res',lab('F','res')),C.res,13,'end'); }
@@ -561,7 +578,7 @@ function genSleep(not){
       s += line(T1,Tp,'#8a93a3',1.5,'6 4') + line(T2,Tp,'#8a93a3',1.5,'6 4') + line(T1,T2,'#b8bfca',1.2,'2 4');
       s += arrow(bow,X,C.comp,{dash:true}) + txt(X.x+8,bow.y-15,FV(o,show,'par',lab('F','∥')),C.comp,13,'start');
     }
-    if (v==='Fperp'){ s += arrow(X,T1,C.comp,{dash:true}); s += txt(T1.x+8,T1.y,FV(o,show,'perp',lab('F','⊥')),C.comp,13,'start'); }
+    if (v==='Fperp'){ const Yp=mv(bow,dir(90),lf*sin(a)); if (show) s += line(Yp,T1,'#9aa',1.5,'3 4'); s += arrow(bow,Yp,C.comp,{dash:true}) + txt(bow.x-8,Yp.y+4,FV(o,show,'perp',lab('F','⊥')),C.comp,13,'end'); }
     s += arrow(bow,T1,C.s,{label:FV(o,show,'F1',lab('F','1')),off:{x:-34,y:-16}}) + arrow(bow,T2,C.s,{label:FV(o,show,'F2',lab('F','2')),off:{x:-6,y:6}});
     if (show==='c') s += triC(bow,X,T1,{n:{S:lab('F','1'),A:lab('F','∥'),O:lab('F','⊥')}});
     return svgWrap(s);
@@ -612,7 +629,7 @@ function genOpzij(not){
   o.draw = show => {
     const P={x:130,y:40}, L=175, B=mv(P,dir(270+a),L);
     let s = ceiling(40,360,40) + line(P,{x:P.x,y:P.y+120},'#aab',1.5,'4 4') + line(P,B,'#777',2);
-    s += arc(P,52,270,270+a,'#c0392b','',0) + txt(P.x-8,P.y+42,angLab(o),'#c0392b',14,'end');
+    s += arc(P,52,270,270+a,'#c0392b',angLab(o),12);
     s += `<rect x="${(B.x-15).toFixed(1)}" y="${(B.y-15).toFixed(1)}" width="30" height="30" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/>`;
     const k = 78/fz;
     const Ts = mv(B,dir(90+a),fs*k);
@@ -620,11 +637,11 @@ function genOpzij(not){
       const Y=mv(B,dir(90),fz*k), X=mv(B,dir(180),ft*k);
       s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
       s += arrow(B,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:-8},ld:0}) + arrow(B,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-34,y:16},ld:0});
-      s += arc(B,30,90,90+a,'#c0392b','α',12);
+      s += arc(B,30,90,90+a,'#c0392b','α',12,'out2');
     }
     { const M=mv(B,dir(90+a),fs*k*0.5); s += arrow(B,Ts,C.s,{}) + txt(M.x-cos(a)*14,M.y+sin(a)*14,FV(o,show,'s',lab('F','s')),C.s,13,'end'); }
     s += arrow(B,mv(B,dir(270),78),C.z,{label:FV(o,show,'z',lab('F','z'))});
-    { const lt=Math.max(18,ft*k); s += arrow(B,mv(B,dir(0),lt),C.t,{}) + txt(B.x+lt/2+10,B.y-14,FV(o,show,'t',lab('F','trek')),C.t,13,'middle'); }
+    { const lt=Math.max(18,ft*k); s += arrow(B,mv(B,dir(0),lt),C.t,{}) + txt(B.x+8,B.y-14,FV(o,show,'t',lab('F','trek')),C.t,13,'start'); }
     if (show==='c') s += triC(B,mv(B,dir(90),fz*k),Ts,{n:{S:lab('F','s'),A:lab('F','z'),O:lab('F','trek')}});
     return svgWrap(s);
   };
@@ -667,7 +684,7 @@ function genHelling(not){
   }
   o.hint = 'De hoek tussen F<sub>z</sub> en F<sub>z,⊥</sub> is gelijk aan de hellingshoek α. Langs de helling: F<sub>z</sub> · sin α. Loodrecht op de helling: F<sub>z</sub> · cos α.';
   o.insight = 'Controle-trucje: bij α = 0° (vlak) is F<sub>z,∥</sub> = 0 en F<sub>n</sub> = F<sub>z</sub>. Klopt dat met jouw formule? Dan heb je sin en cos goed gekozen.';
-  o.capC = '<b>Waarom is de hoek bij het blok ook α?</b> De hellingshoek α zit tussen de <span style="color:#2f6fd6;font-weight:700">grond</span> en de <span style="color:#1f8a4c;font-weight:700">helling</span>. F<sub>z</sub> staat loodrecht op de grond en F<sub>z,⊥</sub> staat loodrecht op de helling. De benen van de hoek bij het blok staan dus loodrecht op de benen van α. Zulke hoeken zijn even groot. Onder de tekening zie je dat de hellingdriehoek en de krachtendriehoek <b>gelijkvormig</b> zijn: dezelfde hoeken α, 90° en 90° − α.<br>';
+  o.capC = '<b>Waarom is de hoek bij het blok ook α?</b> De hellingshoek α zit tussen de grond en de helling. F<sub>z</sub> staat loodrecht op de grond en F<sub>z,⊥</sub> staat loodrecht op de helling. De benen van de hoek bij het blok staan dus loodrecht op de benen van α. Zulke hoeken zijn even groot. Onder de tekening zie je dat de hellingdriehoek en de krachtendriehoek <b>gelijkvormig</b> zijn: dezelfde hoeken α, 90° en 90° − α.<br>';
   { let z=fz, p=fp, nn=fn;
     if (v==='alpha'){ p=rs(fp); nn=Math.sqrt(z*z-p*p); }
     if (v==='Fz'){ nn=rs(fn); z=o.ans; p=z*sin(a); }
@@ -678,16 +695,7 @@ function genHelling(not){
     let s = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${T.x.toFixed(1)},${T.y.toFixed(1)}" fill="#efe6d6" stroke="#8a7350" stroke-width="2"/>`;
     s += arc(A,45,0,a,'#c0392b',angLab(o),18);
     const sl = w/cos(a), Pc = mv(A,dir(a),sl*0.62), Cc = mv(Pc,dir(a+90),17);
-    if (show==='c'){   // waarom is de hoek bij het blok ook α? hoeken met loodrechte benen
-      const B0={x:Cc.x,y:A.y}, cb='#2f6fd6', cg='#1f8a4c';
-      const rm = (Rt,P1,P2,col) => { const u1={x:P1.x-Rt.x,y:P1.y-Rt.y}, u2={x:P2.x-Rt.x,y:P2.y-Rt.y}, l1=Math.hypot(u1.x,u1.y)||1, l2=Math.hypot(u2.x,u2.y)||1, q=9;
-        const a1={x:Rt.x+u1.x/l1*q,y:Rt.y+u1.y/l1*q}, a2={x:Rt.x+u2.x/l2*q,y:Rt.y+u2.y/l2*q};
-        return `<path d="M ${a1.x.toFixed(1)} ${a1.y.toFixed(1)} L ${(a1.x+a2.x-Rt.x).toFixed(1)} ${(a1.y+a2.y-Rt.y).toFixed(1)} L ${a2.x.toFixed(1)} ${a2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"/>`; };
-      s += line(A,B0,cb,5) + line(Cc,B0,cb,1.5,'5 4') + rm(B0,Cc,A,cb);
-      const Ps = mv(A,dir(a),Math.hypot(Pc.x-A.x,Pc.y-A.y)*0.55), Pe = mv(Ps,dir(a+90),40);
-      s += line(A,Pc,cg,5) + line(Ps,Pe,cg,2,'5 4') + rm(Ps,Pe,A,cg);
-    }
-    s += `<g transform="translate(${Cc.x.toFixed(1)} ${Cc.y.toFixed(1)}) rotate(${-a})"><rect x="-26" y="-17" width="52" height="34" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2" ${show==='c'?'opacity="0.35"':''}/></g>`;
+    s += `<g transform="translate(${Cc.x.toFixed(1)} ${Cc.y.toFixed(1)}) rotate(${-a})"><rect x="-26" y="-17" width="52" height="34" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/></g>`;
     const L=90, Tz=mv(Cc,dir(270),L), Tpar=mv(Cc,dir(180+a),L*sin(a)), Tperp=mv(Cc,dir(270+a),L*cos(a));
     if (VIS(o,show,'par') && !show) s += arrow(Cc,Tpar,C.comp,{dash:true,label:FV(o,show,'par',lab('F','z,∥')),off:{x:-34,y:-4}});
     if (show){
@@ -758,12 +766,14 @@ function genSlee(not){
     s += arc(P,52,0,a,'#c0392b',angLab(o),30);
     const L=150, T=mv(P,dir(a),L);
     const X=mv(P,dir(0),L*cos(a));
-    if (VIS(o,show,'y')) s += (show?line(P,X,'#9aa',1.5,'3 4'):'') + arrow(X,T,C.comp,{dash:true,label:FV(o,show,'y',lab('F','y')),off:{x:46,y:34},ld:0});
+    const Y=mv(P,dir(90),L*sin(a));
+    if (show) s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
+    if (VIS(o,show,'y')) s += arrow(P,Y,C.comp,{dash:true}) + (v==='Fn' ? txt(P.x+8,(P.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,13,'start') : txt(P.x-8,(P.y+Y.y)/2,FV(o,show,'y',lab('F','y')),C.comp,13,'end'));
     if (VIS(o,show,'x')){
-      s += (show?line(X,T,'#9aa',1.5,'3 4'):'') + arrow(P,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-18,y:14},ld:0});
+      s += arrow(P,X,C.comp,{dash:true,label:FV(o,show,'x',lab('F','x')),off:{x:-18,y:14},ld:0});
     }
     s += arrow(P,T,C.t,{w:3.5,label:FV(o,show,'F','F')});
-    if (v==='Fn'){ const kz=52/o.vals.z[0]; s += arrow({x:105,y:g-28},{x:105,y:g-28-o.vals.n[0]*kz},C.n,{label:FV(o,show,'n',lab('F','n')),off:{x:-14,y:0}}) + arrow({x:105,y:g-20},{x:105,y:g+32},C.z,{}) + txt(97,g+40,FV(o,show,'z',lab('F','z')),C.z,13,'end'); }
+    if (v==='Fn'){ const kz=52/o.vals.z[0], ln=o.vals.n[0]*kz; s += arrow({x:105,y:g-28},{x:105,y:g-28-ln},C.n,{}) + txt(97,g-28-ln/2,FV(o,show,'n',lab('F','n')),C.n,13,'end') + arrow({x:105,y:g-20},{x:105,y:g+32},C.z,{}) + txt(97,g+40,FV(o,show,'z',lab('F','z')),C.z,13,'end'); }
     if (show==='c') s += triC(P,X,T,{n:{S:'F',A:lab('F','x'),O:lab('F','y')}});
     return svgWrap(s);
   };
@@ -811,12 +821,12 @@ function genKoord(not){
     s += line({x:mid.x-150,y:mid.y},{x:mid.x+150,y:mid.y},'#aab',1.5,'4 4');
     s += arc(mid,55,0,a,'#c0392b',angLab(o),28) + arc(mid,55,180-a,180,'#c0392b','α',12);
     const h = mid.y-4; // poppetje
-    s += `<g stroke="#1c2333" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="200" cy="${h-62}" r="9" fill="#fff"/><line x1="200" y1="${h-53}" x2="200" y2="${h-22}"/><line x1="200" y1="${h-22}" x2="193" y2="${h}"/><line x1="200" y1="${h-22}" x2="207" y2="${h}"/><line x1="170" y1="${h-44}" x2="230" y2="${h-44}"/></g>`;
+    s += `<g stroke="#1c2333" stroke-width="3" fill="none" stroke-linecap="round" ${(show||v==='Fsy')?'opacity="0.3"':''}><circle cx="200" cy="${h-62}" r="9" fill="#fff"/><line x1="200" y1="${h-53}" x2="200" y2="${h-22}"/><line x1="200" y1="${h-22}" x2="193" y2="${h}"/><line x1="200" y1="${h-22}" x2="207" y2="${h}"/><line x1="170" y1="${h-44}" x2="230" y2="${h-44}"/></g>`;
     const kz=55, lf=Math.min(110, fs*kz/fz), Tr=mv(mid,dir(a),lf), Tl=mv(mid,dir(180-a),lf);
     if (show || v==='Fsy'){
-      const Y=mv(mid,dir(90),Math.min(lf*sin(a), kz/2)), X=mv(mid,dir(0),lf*cos(a));
-      if (show) s += line(X,Tr,'#9aa',1.5,'3 4') + arrow(mid,X,C.comp,{dash:true}) + txt(X.x+12,mid.y+20,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'end');
-      s += arrow(X,Tr,C.comp,{dash:true}) + txt(X.x+12,mid.y+40,show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
+      const Y=mv(mid,dir(90),lf*sin(a)), X=mv(mid,dir(0),lf*cos(a));
+      if (show) s += line(X,Tr,'#9aa',1.5,'3 4') + line(Y,Tr,'#9aa',1.5,'3 4') + arrow(mid,X,C.comp,{dash:true}) + txt(X.x+12,mid.y+36,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'end');
+      s += arrow(mid,Y,C.comp,{dash:true}) + txt(mid.x+8,Y.y+2,show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
     }
     s += arrow(mid,Tr,C.s,{label:lab('F','s'),off:{x:0,y:-12}}) + arrow(mid,Tl,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:10,y:-14}});
     s += arrow(mid,mv(mid,dir(270),kz),C.z,{label:FV(o,show,'z',lab('F','z'))});
@@ -867,7 +877,7 @@ function genZweef(not){
     const cyc = S.y+8;
     s += `<ellipse cx="105" cy="${cyc.toFixed(1)}" rx="${(S.x-105).toFixed(1)}" ry="18" fill="none" stroke="#aab" stroke-dasharray="5 4"/>`;
     s += line(A,{x:A.x,y:A.y+110},'#aab',1.5,'4 4') + line(A,S,'#555',2);
-    s += arc(A,40,270,270+a,'#c0392b','',0) + txt(A.x-8,A.y+28,angLab(o),'#c0392b',14,'end');
+    s += arc(A,40,270,270+a,'#c0392b',angLab(o),12);
     s += `<rect x="${(S.x-14).toFixed(1)}" y="${(S.y-6).toFixed(1)}" width="28" height="14" rx="3" fill="#2f5bd3"/>`;
     const k=58/fz, Ts=mv(S,dir(90+a),fs*k);
     if (show || VIS(o,show,'mpz')){
@@ -917,7 +927,7 @@ function genLading(not){
     const a = Math.max(o.a,16), fe = fz*tan(a), fs = fz/cos(a);
     const P={x:180,y:40}, L=150, R=mv(P,dir(270+a),L), Lb=mv(P,dir(270-a),L);
     let s = ceiling(100,260,40) + line(P,{x:P.x,y:P.y+130},'#aab',1.5,'4 4') + line(P,R,'#777',1.5) + line(P,Lb,'#777',1.5);
-    { const q=mv(P,dir(270+a/2),70); s += arc(P,70,270,270+a,'#c0392b','',0) + txt(q.x+14+70*sin(a/2),q.y+4,angLab(o),'#c0392b',14,'start'); }
+    s += arc(P,70,270,270+a,'#c0392b',angLab(o),12);
     for (const B of [R,Lb]) s += `<circle cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="11" fill="#ffd9a0" stroke="#b5651d" stroke-width="2"/>` + txt(B.x,B.y+1,'+','#b5651d',14);
     const k=80/fz, Ts=mv(R,dir(90+a),fs*k);
     if (show){
@@ -972,9 +982,7 @@ function genOngelijk(not){
     const A1={x:200-H*tan(a),y:top}, A2={x:200+H*tan(b),y:top};
     let s = ceiling(15,385,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
     s += line(A1,{x:A1.x,y:A1.y+75},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+75},'#aab',1.5,'4 4');
-    s += arc(A1,48,270,270+a,'#c0392b','',0) + arc(A2,48,270-b,270,'#c0392b','',0);
-    s += A1.x>=75 ? txt(A1.x-6,A1.y+56,`α = ${a}°`,'#c0392b',14,'end') : txt(A1.x+28,A1.y+84,`α = ${a}°`,'#c0392b',14,'start');
-    s += A2.x<=325 ? txt(A2.x+6,A2.y+56,`β = ${b}°`,'#c0392b',14,'start') : txt(A2.x-28,A2.y+84,`β = ${b}°`,'#c0392b',14,'end');
+    s += arc(A1,48,270,270+a,'#c0392b',`α = ${a}°`,12,'out1') + arc(A2,48,270-b,270,'#c0392b',`β = ${b}°`,12,'out2');
     s += `<path d="M 184 ${lamp.y+4} L 216 ${lamp.y+4} L 208 ${lamp.y-10} L 192 ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
     const k=125/fz, T1=mv(lamp,dir(90+a),f1*k), T2=mv(lamp,dir(90-b),f2*k);
     if (show){
@@ -1039,15 +1047,16 @@ function genKabel(not){
     // maatlijnen
     s += line({x:30,y:42},{x:370,y:42},'#555',1.2) + line({x:30,y:36},{x:30,y:48},'#555',1.2) + line({x:370,y:36},{x:370,y:48},'#555',1.2) + txt(200,30,`L = ${Lw} m`,'#555',13);
     s += line({x:30,y:top},{x:370,y:top},'#aab',1.2,'4 4');
-    const hx = 200; s += line({x:hx,y:top},{x:hx,y:mid.y},'#555',1.2) + line({x:hx-5,y:top},{x:hx+5,y:top},'#555',1.2) + line({x:hx-5,y:mid.y},{x:hx+5,y:mid.y},'#555',1.2);
-    s += txt(hx+7,(top+mid.y)/2+1, v==='h' ? 'h = ?' : `h = ${num(h0)} m`,'#555',13,'start');
+    const hx = mid.x-62; s += line({x:hx,y:top},{x:hx,y:mid.y},'#555',1.2) + line({x:hx-5,y:top},{x:hx+5,y:top},'#555',1.2) + line({x:hx-5,y:mid.y},{x:hx+5,y:mid.y},'#555',1.2);
+    s += txt(hx-7,(top+mid.y)/2+1, v==='h' ? 'h = ?' : `h = ${num(h0)} m`,'#555',13,'end');
     s += line({x:mid.x-90,y:mid.y},{x:mid.x+130,y:mid.y},'#aab',1.2,'4 4') + arc(mid,44,180-ad,180,'#c0392b','α',12);
     s += `<rect x="${mid.x-7}" y="${mid.y+4}" width="14" height="32" rx="3" fill="#333"/><circle cx="${mid.x}" cy="${mid.y+11}" r="3.5" fill="#e33"/><circle cx="${mid.x}" cy="${mid.y+20}" r="3.5" fill="#fb3"/><circle cx="${mid.x}" cy="${mid.y+29}" r="3.5" fill="#3c3"/>`;
     const kz=60, lf=Math.min(95, kz/(2*sin(ad))), Tr=mv(mid,dir(ad),lf), Tl=mv(mid,dir(180-ad),lf), X=mv(mid,dir(0),lf*cos(ad));
-    if (show) s += line(X,Tr,'#9aa',1.5,'3 4');
-    if (show || v==='Fh') s += arrow(mid,X,C.comp,{dash:true}) + txt((mid.x+X.x)/2+6,mid.y+48,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'start');
-    if (show) s += arrow(X,Tr,C.comp,{dash:true}) + txt(X.x+8,(X.y+Tr.y)/2, show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'start');
-    s += arrow(mid,Tr,C.s,{}) + arrow(mid,Tl,C.s,{}) + txt(Tl.x-4,Tl.y+18,FV(o,show,'s',lab('F','s')),C.s,13,'end');
+    const Yk=mv(mid,dir(90),lf*sin(ad));
+    if (show) s += line(X,Tr,'#9aa',1.5,'3 4') + line(Yk,Tr,'#9aa',1.5,'3 4');
+    if (show || v==='Fh') s += arrow(mid,X,C.comp,{dash:true}) + txt((mid.x+X.x)/2+14,mid.y+16,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'start');
+    if (show) s += arrow(mid,Yk,C.comp,{dash:true}) + txt(mid.x+6,Yk.y-8, show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'start');
+    s += arrow(mid,Tr,C.s,{}) + arrow(mid,Tl,C.s,{}) + txt(Tl.x-4,Tl.y+26,FV(o,show,'s',lab('F','s')),C.s,13,'end');
     s += arrow({x:mid.x,y:mid.y+36},{x:mid.x,y:mid.y+36+kz},C.z,{}) + txt(mid.x+8,mid.y+36+kz-6,FV(o,show,'z',lab('F','z')),C.z,13,'start');
     if (ad !== a) s += txt(200,268,'(doorzakking overdreven getekend, krachten niet op schaal)','#8a93a3',11);
     if (show==='c') s += triC(mid,X,Tr,{n:{S:lab('F','s'),A:lab('F','s,x'),O:lab('F','s,y')}});
@@ -1056,235 +1065,143 @@ function genKabel(not){
   return o;
 }
 
-/* ---------- V2. Parallax (kleine hoeken) ---------- */
-function genParallax(not){
-  const v = pickVar(['dm','dlj','p'], not);
-  const o = {v, deep:true, rel:true, title:'Parallax van een ster (kleine hoeken)',
-    intro:'Doordat de aarde om de zon draait, lijkt een nabije ster in een halfjaar een klein beetje heen en weer te bewegen. De parallaxhoek p is de hoek bij de ster tussen de lijnen naar de zon en naar de aarde (afstand zon–aarde = 1 AE = 1,496·10<sup>11</sup> m).'};
-  const p = rint(8,80)/100, pdeg = p/3600, d = AE/tan(pdeg);
-  const conv = `Reken de parallaxhoek om naar graden: 1° = 60′ = 3600″, dus p = ${num(p)}″ / 3600 = ${fmt(pdeg)}°`;
-  const tri = `In de rechthoekige driehoek zon–aarde–ster ligt 1 AE <b>tegenover</b> p en de afstand d ligt tegen p aan. TOA: tan p = AE / d &nbsp;→&nbsp; d = AE / tan p`;
-  const small = `Kleine hoek: voor zulke kleine hoeken is tan p ≈ sin p ≈ p (in radialen). Daarom maakt het niet uit of je tan of sin gebruikt, en geldt ook d (in parsec) = 1 / p (in boogseconden).`;
-  if (v==='dm' || v==='dlj'){
-    const lj = v==='dlj', ans = lj ? d/LJ : d;
-    Object.assign(o,{given:[['p',num(p)+'″ (boogseconden)']], ask: lj ? 'Bereken de afstand d van de ster in <b>lichtjaar</b>.' : 'Bereken de afstand d van de aarde (zon) tot de ster in meter.', sym:'d', unit: lj?'lj':'m', ans,
-      steps:[conv, tri, `d = 1,496·10<sup>11</sup> / tan(${fmt(pdeg)}°) = ${fmt(d)} m`]
-        .concat(lj ? [`1 lichtjaar = 9,461·10<sup>15</sup> m, dus d = ${fmt(d)} / 9,461·10<sup>15</sup> = <b>${fmt(ans)} lj</b>`] : [`<b>d = ${fmt(d)} m</b>`]).concat([small]),
-      errs:[e((AE/tan(p))/(lj?LJ:1),'Je hebt p in boogseconden ingevuld alsof het graden zijn. Deel eerst door 3600.'),
-        e((AE/Math.tan(pdeg))/(lj?LJ:1),MSG.rad), e((AE/tan(p/60))/(lj?LJ:1),'Je hebt maar door 60 gedeeld. Boogseconden → graden: delen door 3600 (60 · 60).'),
-        e((AE*tan(pdeg))/(lj?LJ:1),MSG.mul), e(1/p,'Dat is de afstand in <b>parsec</b> (d = 1/p). Gevraagd is een andere eenheid.'), e(lj?d:NaN,'Je antwoord staat nog in meter. Reken om naar lichtjaar: deel door 9,461·10<sup>15</sup>.'), e(lj?NaN:d/LJ,'Je antwoord staat in lichtjaar; gevraagd is meter.')]});
+/* ---------- V1c. Krat een helling op trekken (hoek uit afstanden, twee keer ontbinden) ---------- */
+function genHelTrek(not){
+  const v = pickVar(['Ft','Ftb','Fn'], not);
+  const m = rint(20,80), fz = m*G, b0 = rint(16,35);   // b0 = hoek voor het genereren
+  const useB = v==='Ftb';
+  let l, hh, bb, a;
+  if (useB){ bb = rint(30,80)/10; hh = Math.round(bb*tan(b0)*10)/10; a = atan(hh/bb); }
+  else { l = rint(30,80)/10; hh = Math.round(l*sin(b0)*10)/10; a = asin(hh/l); }
+  const be = rint(15,35);
+  const zpar = fz*sin(a), zperp = fz*cos(a), ft = zpar/cos(be), tperp = ft*sin(be), fn = zperp - tperp;
+  const o = {v, a, be, deep:true, showA:false, title:'Krat de helling op trekken',
+    intro:`Een krat wordt met een touw met constante snelheid een helling op getrokken. Het touw maakt een hoek β met de helling. De wrijving is te verwaarlozen.`};
+  const stA = useB ? [`Bereken eerst de hellingshoek uit de afstanden. De hoogte h is overstaand en de horizontale afstand b is aanliggend: TOA: tan α = h / b = ${num(hh)} / ${num(bb)} = ${fmt(hh/bb)} &nbsp;→&nbsp; α = ${fA(a)}°`]
+                   : [`Bereken eerst de hellingshoek uit de afstanden. De lengte van de helling l is de schuine zijde en de hoogte h is overstaand: SOS: sin α = h / l = ${num(hh)} / ${num(l)} = ${fmt(hh/l)} &nbsp;→&nbsp; α = ${fA(a)}°`];
+  const st = stA.concat([`${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`,
+    `Ontbind ${Fz} langs de helling: ${F('z,∥')} = ${Fz} · sin α = ${fmt(fz)} · sin ${fA(a)}° = ${fmt(zpar)} N`,
+    `Ontbind ook ${F('trek')}. β zit tussen het touw en de helling, dus ${F('trek,∥')} = ${F('trek')} · cos β ligt langs de helling en ${F('trek,⊥')} = ${F('trek')} · sin β staat er loodrecht op.`,
+    `Constante snelheid en geen wrijving: langs de helling is ${Fres} = 0, dus ${F('trek,∥')} = ${F('z,∥')} &nbsp;→&nbsp; ${F('trek')} · cos β = ${fmt(zpar)} N &nbsp;→&nbsp; ${F('trek')} = ${fmt(zpar)} / cos ${be}° = ${fmt(ft)} N`]);
+  const given = useB ? [['m',m+' kg'],['b (horizontaal)',num(bb)+' m'],['h (hoogte)',num(hh)+' m'],['β',be+'°']] : [['m',m+' kg'],['l (lengte helling)',num(l)+' m'],['h (hoogte)',num(hh)+' m'],['β',be+'°']];
+  const aWrong = useB ? asin(Math.min(1,hh/bb)) : atan(hh/l);
+  const angMsg = useB ? 'Je hebt de hellingshoek met sin⁻¹ berekend. h en b zijn de twee rechthoekszijden: tan α = h / b.' : 'Je hebt de hellingshoek met tan⁻¹ berekend. De lengte van de helling is de schuine zijde: sin α = h / l.';
+  if (v==='Ft' || v==='Ftb'){
+    Object.assign(o,{given, ask:`Bereken de trekkracht ${F('trek')} in het touw.`, sym:F('trek'), unit:'N', ans:ft, steps: st.concat([`<b>${F('trek')} = ${fmt(ft)} N</b>`]),
+      errs:[e(fz*sin(aWrong)/cos(be),angMsg), e(zpar,`Dat is ${F('z,∥')}. Het touw trekt schuin, dus alleen ${F('trek')} · cos β werkt langs de helling: ${F('trek')} moet groter zijn.`),
+        e(zpar/sin(be),'Je hebt sin β gebruikt. β zit tussen het touw en de helling, dus de component langs de helling ligt tegen β aan: cos β.'), e(zpar*cos(be),MSG.mul),
+        e(fz*cos(a)/cos(be),`Je hebt ${F('z,⊥')} (cos α) genomen in plaats van ${F('z,∥')} (sin α).`), e(m*sin(a)/cos(be),MSG.m), e(fz*Math.sin(a)/Math.cos(be),MSG.rad)]});
   } else {
-    const dlj = rint(5,60), pd = atan(AE/(dlj*LJ)), ans = pd*3600;
-    Object.assign(o,{given:[['d',dlj+' lichtjaar']], ask:'Bereken de parallaxhoek p in <b>boogseconden</b>.', sym:'p', unit:'″', ans,
-      steps:[`Reken d om naar meter: d = ${dlj} · 9,461·10<sup>15</sup> = ${fmt(dlj*LJ)} m`, tri.replace('&nbsp;→&nbsp; d = AE / tan p',''),
-        `tan p = 1,496·10<sup>11</sup> / ${fmt(dlj*LJ)} = ${fmt(AE/(dlj*LJ))} &nbsp;→&nbsp; p = tan⁻¹(…) = ${fmt(pd)}°`,
-        `Omrekenen naar boogseconden: p = ${fmt(pd)} · 3600 = <b>${fmt(ans)}″</b>`, small],
-      errs:[e(pd,'Je antwoord is in graden. Vermenigvuldig met 3600 voor boogseconden.'), e(pd*60,'Je hebt maar met 60 vermenigvuldigd (dat geeft boogminuten). Boogseconden: × 3600.'),
-        e(rad(pd)*3600,'Je rekenmachine staat waarschijnlijk op RAD: je hebt radialen × 3600 gedaan. Zet hem op DEG.'), e(rad(pd),MSG.radA), e(deg(Math.atan(AE/dlj))*3600,'Je bent vergeten de afstand om te rekenen van lichtjaar naar meter.')]});
+    Object.assign(o,{given, ask:`Bereken de normaalkracht ${Fn} op het krat.`, sym:Fn, unit:'N', ans:fn,
+      steps: st.concat([`Loodrecht op de helling beweegt het krat niet: ${Fn} + ${F('trek,⊥')} = ${F('z,⊥')}`,
+        `${F('z,⊥')} = ${Fz} · cos α = ${fmt(zperp)} N en ${F('trek,⊥')} = ${F('trek')} · sin β = ${fmt(ft)} · sin ${be}° = ${fmt(tperp)} N`,
+        `${Fn} = ${fmt(zperp)} − ${fmt(tperp)} = <b>${fmt(fn)} N</b>`, `Het touw tilt het krat een beetje op, daardoor is ${Fn} kleiner dan ${F('z,⊥')}.`]),
+      errs:[e(zperp,`Je bent vergeten dat het touw het krat een beetje optilt: trek ${F('trek,⊥')} = ${F('trek')} · sin β af van ${F('z,⊥')}.`), e(zperp+tperp,`Je hebt ${F('trek,⊥')} opgeteld. Het touw trekt van de helling af, dus de helling hoeft minder hard terug te duwen: aftrekken.`),
+        e(zperp-ft*cos(be),`Je hebt ${F('trek')} · cos β afgetrokken; dat is de component langs de helling. Loodrecht op de helling is het ${F('trek')} · sin β.`), e(fz,'Op een helling is de normaalkracht kleiner dan F<sub>z</sub>: alleen de componenten loodrecht op de helling tellen.'),
+        e(fz*cos(aWrong) - fz*sin(aWrong)/cos(be)*sin(be),angMsg), e(fz*Math.cos(a)-fz*Math.sin(a)/Math.cos(be)*Math.sin(be),MSG.rad)]});
   }
-  o.hint = 'Drie stappen: (1) boogseconden ↔ graden met 3600, (2) tan p = AE / d, (3) eenheden goed omrekenen (m ↔ lj). Zet je rekenmachine op DEG.';
-  o.insight = 'Zelfs de dichtstbijzijnde ster (Proxima Centauri, 4,2 lj) heeft een parallax van maar 0,77″. Dat is de hoek waaronder je een euromunt ziet op ongeveer 6 km afstand!';
+  o.vals = {z:[fz,'N'], t:[ft,'N'], n:[fn,'N'], zpar:[zpar,'N'], zperp:[zperp,'N'], tpar:[ft*cos(be),'N'], tperp:[tperp,'N']};
+  o.known = ['z']; o.ak = {Ft:['t'], Ftb:['t'], Fn:['n']}[v];
+  o.hint = 'Drie stappen. (1) De hellingshoek uit de afstanden. (2) Ontbind F<sub>z</sub> langs de helling: F<sub>z</sub> · sin α. (3) Ontbind de trekkracht: langs de helling F<sub>trek</sub> · cos β. Die twee zijn even groot.';
+  o.insight = 'Hoe schuiner je trekt (grotere β), hoe groter de trekkracht moet zijn. Maar je tilt het krat dan ook een beetje op, waardoor de normaalkracht kleiner wordt. Met wrijving kan een kleine hoek β daardoor juist voordelig zijn.';
   o.draw = show => {
-    HALO = '#0f1830';
-    const S={x:200,y:262}, St={x:200,y:42}, E1={x:85,y:262}, E2={x:315,y:262};
-    let s = `<rect width="400" height="320" fill="#0f1830"/>`;
-    s += `<ellipse cx="200" cy="262" rx="115" ry="30" fill="none" stroke="#5d6f99" stroke-dasharray="4 4"/>`;
-    s += `<circle cx="200" cy="262" r="14" fill="#ffcf40"/>` + `<circle cx="${E1.x}" cy="${E1.y}" r="7" fill="#5aa0ff"/><circle cx="${E2.x}" cy="${E2.y}" r="7" fill="#5aa0ff"/>`;
-    s += txt(E1.x,E1.y+20,'aarde (jan)','#bcd',12) + txt(E2.x,E2.y+20,'aarde (juli)','#bcd',12) + txt(200,292,'zon','#ffcf40',12);
-    s += line(E1,St,'#8aa',1.2) + line(E2,St,'#8aa',1.2) + line(S,St,'#ffcf40',1.5,'5 4');
-    s += `<polygon points="200,30 204,39 214,40 206,46 209,56 200,50 191,56 194,46 186,40 196,39" fill="#fff"/>`;
-    const ang = deg(Math.atan2(-(E2.y-St.y),E2.x-St.x));
-    s += arc(St,60,270,360+ang,'#ff7b6b', v==='p' ? 'p = ?' : `p = ${num(o.given[0][1].split('″')[0])}″`,30);
-    s += line(S,E2,'#9fe0b0',3) + txt(258,250,'1 AE','#9fe0b0',13);
-    s += txt(184,150, v==='p' ? 'd' : 'd = ?','#ffcf40',14,'end');
-    if (show) s += `<path d="M 200 ${S.y-30} L 230 ${S.y-30} L 230 ${S.y}" fill="none" stroke="#ccc" stroke-width="1"/>`;
-    s += txt(200,312,'(sterk overdreven, niet op schaal)','#8a93a3',12);
-    HALO = '#fbfcfe';
-    if (show==='c') s += triC(St,S,E2,{sym:'p',n:{S:'',A:'d',O:'1 AE'}});
-    return svgWrap(s);
+    const w = Math.min(290, 205/tan(a)), A={x:30,y:305}, B={x:30+w,y:305}, T={x:30+w,y:305-w*tan(a)};
+    let s = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${T.x.toFixed(1)},${T.y.toFixed(1)}" fill="#efe6d6" stroke="#8a7350" stroke-width="2"/>`;
+    s += arc(A,45,0,a,'#c0392b','α',12,'in');
+    // maten
+    if (useB) s += txt(A.x+38, B.y+16, `b = ${num(bb)} m`, "#555", 13);
+    else { const M=mv(A,dir(a),Math.hypot(T.x-A.x,T.y-A.y)*0.3), nn=dir(a+90); s += txt(M.x+nn.x*16, M.y+nn.y*16, `l = ${num(l)} m`, '#555', 13); }
+    s += txt(B.x+6,(B.y+T.y)/2, `h = ${num(hh)} m`, '#555', 13, 'start');
+    const sl = w/cos(a), Pc = mv(A,dir(a),sl*0.6), Cc = mv(Pc,dir(a+90),17);
+    s += `<g transform="translate(${Cc.x.toFixed(1)} ${Cc.y.toFixed(1)}) rotate(${-a})"><rect x="-26" y="-17" width="52" height="34" rx="3" fill="#c9a26b" stroke="#7a5a2b" stroke-width="2"/></g>`;
+    const k = 80/fz;
+    // touw en hoek beta
+    s += line(Cc, mv(Cc,dir(a+be),150), '#777', 1.5) + line(Cc, mv(Cc,dir(a),95), '#aab', 1.2, '4 4');
+    s += arc(Cc,30,a,a+be,'#c0392b',`β = ${be}°`,12,'in');
+    const Tt = mv(Cc,dir(a+be),ft*k), Tz = mv(Cc,dir(270),fz*k);
+    const Tzp = mv(Cc,dir(180+a),zpar*k), Tzq = mv(Cc,dir(270+a),zperp*k), Ttp = mv(Cc,dir(a),ft*cos(be)*k), Ttq = mv(Cc,dir(a+90),tperp*k);
+    if (show){
+      s += line(Ttp,Tt,'#9aa',1.5,'3 4');
+      s += arrow(Cc,Ttp,C.comp,{dash:true}) + txt(Ttp.x+4,Ttp.y+16,FV(o,show,'tpar',lab('F','trek,∥')),C.comp,13,'start');
+      s += arrow(Cc,Tzp,C.comp,{dash:true}) + txt(Tzp.x-6,Tzp.y+26,FV(o,show,'zpar',lab('F','z,∥')),C.comp,13,'start');
+      s += line(Tzq,Tz,'#9aa',1.5,'3 4') + line(Tzp,Tz,'#9aa',1.5,'3 4') + arrow(Cc,Tzq,C.comp,{dash:true}) + txt(Tzq.x+cos(a)*10,Tzq.y-sin(a)*10+6,FV(o,show,'zperp',lab('F','z,⊥')),C.comp,13,'start');
+      if (v==='Fn') s += arrow(Cc,Ttq,C.comp,{dash:true});
+    }
+    if (v==='Fn' || show===true) s += arrow(Cc, mv(Cc,dir(a+90),fn*k), C.n, {}) + txt(mv(Cc,dir(a+90),fn*k).x-8, mv(Cc,dir(a+90),fn*k).y-6, FV(o,show,'n',lab('F','n')), C.n, 13, 'end');
+    s += arrow(Cc,Tt,C.t,{w:3.5}) + txt(Tt.x+6,Tt.y-10,FV(o,show,'t',lab('F','trek')),C.t,13,'start');
+    s += arrow(Cc,Tz,C.z,{}) + txt(Tz.x-8,Tz.y+2,FV(o,show,'z',lab('F','z')),C.z,13,'end');
+    if (show==='c'){
+      triC(A,B,T,{noMark:true,title:'hellingdriehoek',n: useB ? {S:'', A:`b = ${num(bb)} m`, O:`h = ${num(hh)} m`} : {S:`l = ${num(l)} m`, A:'', O:`h = ${num(hh)} m`}});
+      s += triC(Cc,Tzq,Tz,{title:'zwaartekracht ontbinden',n:{S:lab('F','z'),A:lab('F','z,⊥'),O:lab('F','z,∥')}});
+      s += triC(Cc,Ttp,Tt,{sym:'β',title:'trekkracht ontbinden',n:{S:lab('F','trek'),A:lab('F','trek,∥'),O:lab('F','trek,⊥')}});
+    }
+    return svgWrap(s,370);
   };
   return o;
 }
 
-/* ---------- V3. Interferentie ---------- */
-function genInterf(not){
-  const v = pickVar(['theta','lambda','x','dx'], not);
-  const o = {v, deep:true, title:'Interferentie: tralie en dubbelspleet',
-    intro:'Laserlicht valt loodrecht op een tralie of dubbelspleet. Op een scherm zie je heldere punten (maxima). Voor een maximum van orde n geldt: d · sin θ = n · λ.'};
-  let N, lam, n, dd, th;
-  do { N = pick([300,400,500,600,750,800,1000]); lam = rint(80,140)*5; n = pick([1,1,2]); dd = 1e-3/N; } while (n*lam*1e-9/dd > 0.95);
-  th = asin(n*lam*1e-9/dd);
-  const sd = `Tralieconstante: d = 1 / ${N} mm = ${fmt(dd*1e3)} mm = ${fmt(dd)} m`;
-  if (v==='theta'){
-    o.a = th;
-    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['λ',lam+' nm'],['orde n',n]], ask:`Bereken de hoek θ waaronder het maximum van de ${n}e orde ligt.`, sym:'θ', unit:'°', ans:th, isAngle:true,
-      steps:[sd, `In de tralie (zie de vergroting): tussen twee naburige spleten (afstand d) ontstaat een rechthoekige driehoek. Het weglengteverschil Δs ligt tegenover θ, d is de schuine zijde: Δs = d · sin θ. Voor een maximum is Δs = n · λ.`, `λ = ${lam} nm = ${fmt(lam*1e-9)} m`, `sin θ = n · λ / d = ${n} · ${fmt(lam*1e-9)} / ${fmt(dd)} = ${fmt(n*lam*1e-9/dd)}`, `θ = sin⁻¹(${fmt(n*lam*1e-9/dd)}) = <b>${fA(th)}°</b>`],
-      errs:[e(n>1?asin(lam*1e-9/dd):NaN,`Je bent de orde n = ${n} vergeten: d · sin θ = n · λ.`), e(rad(th),MSG.radA), e(atan(n*lam*1e-9/dd),'Je hebt tan⁻¹ gebruikt. De formule is d · sin θ = n · λ, dus sin⁻¹.'), e(90-th,'Je hebt de hoek met het tralie berekend. θ wordt gemeten vanaf de rechtdoorgaande straal (de normaal).')]});
-  } else if (v==='lambda'){
-    const thr = Math.round(th*10)/10, ans = dd*sin(thr)/n*1e9; o.a = thr;
-    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['θ',fA(thr)+'°'],['orde n',n]], ask:'Bereken de golflengte λ van het licht in nm.', sym:'λ', unit:'nm', ans,
-      steps:[sd, `In de tralie (zie de vergroting): tussen twee naburige spleten (afstand d) is het weglengteverschil Δs = d · sin θ. Voor een maximum is Δs = n · λ.`, `λ = d · sin θ / n = ${fmt(dd)} · sin ${fA(thr)}° / ${n} = ${fmt(ans*1e-9)} m`, `<b>λ = ${fmt(ans)} nm</b>`],
-      errs:[e(n>1?ans*n:NaN,`Je bent vergeten te delen door de orde n = ${n}.`), e(dd*cos(thr)/n*1e9,'Je hebt cos gebruikt. De formule is d · sin θ = n · λ.'), e(dd*Math.sin(thr)/n*1e9,MSG.rad), e(ans*1e-9,'Je antwoord staat in meter. Gevraagd is nm: vermenigvuldig met 10<sup>9</sup>.'), e(dd*tan(thr)/n*1e9,'Je hebt tan gebruikt. De formule is d · sin θ = n · λ.')]});
-  } else if (v==='x'){
-    n = 1; do { N = pick([300,400,500,600,750,800]); lam = rint(80,140)*5; dd=1e-3/N; } while (lam*1e-9/dd>0.6);
-    th = asin(lam*1e-9/dd); const L = rint(50,250)/100, ans = L*tan(th); o.a = th;
-    Object.assign(o,{given:[['tralie',N+' lijnen per mm'],['λ',lam+' nm'],['L (tralie–scherm)',num(L)+' m']], ask:'Bereken de afstand x op het scherm tussen het middelste maximum en het maximum van de 1e orde.', sym:'x', unit:'m', ans,
-      steps:[sd, `Er zijn twee rechthoekige driehoeken. Bij de tralie (zie de vergroting): Δs = d · sin θ = λ voor de 1e orde, dus sin θ = λ / d = ${fmt(lam*1e-9)} / ${fmt(dd)} = ${fmt(lam*1e-9/dd)} &nbsp;→&nbsp; θ = ${fA(th)}°`,
-        `Bij het scherm: in de grote driehoek tralie–scherm ligt L tegen θ aan en x tegenover θ. TOA: tan θ = x / L`,
-        `x = L · tan θ = ${num(L)} · tan ${fA(th)}° = <b>${fmt(ans)} m</b>`,
-        `Let op: bij een tralie is θ groot, dus sin θ ≠ tan θ. De kleine-hoekbenadering mag hier <b>niet</b>.`],
-      errs:[e(L*sin(th),'Je hebt x = L · sin θ gebruikt. Maar L is de aanliggende zijde, niet de schuine zijde: x = L · tan θ. (Bij een tralie is θ te groot om sin ≈ tan te nemen.)'),
-        e(L*rad(th),'Je hebt de kleine-hoekbenadering (x = L · θ) gebruikt. Bij een tralie is θ daarvoor te groot.'), e(L*lam*1e-9/dd,'Je hebt x = L · λ / d gebruikt. Dat is de kleine-hoekbenadering voor een dubbelspleet; bij een tralie is θ daarvoor te groot.'),
-        e(L*Math.tan(th),MSG.rad), e(L/tan(th),MSG.mul)]});
+/* ---------- V1d. Reclamebord aan een muur: stang en schuine kabel (hoek uit afstanden) ---------- */
+function genMuur(not){
+  const v = pickVar(['Fk','Fst','h'], not);
+  const m = rint(5,40), fz = m*G, bb = rint(10,25)/10, a0 = rint(23,42);
+  const hh = Math.round(bb*tan(a0)*20)/20, a = atan(hh/bb);
+  const fk = fz/sin(a), fst = fz/tan(a);
+  const o = {v, a, deep:true, showA:false, title:'Reclamebord aan een muur',
+    intro:`Een reclamebord hangt aan het eind van een horizontale stang die uit de muur steekt. Een schuine kabel loopt van de muur naar het eind van de stang. De stang is ${num(bb)} m lang. De massa van de stang en de kabel is te verwaarlozen.`};
+  const stA = hh2 => `Bereken eerst de hoek α tussen kabel en stang uit de afstanden. De hoogte h van het kabelpunt boven de stang is overstaand, de lengte b van de stang is aanliggend: TOA: tan α = h / b = ${num(hh2)} / ${num(bb)} = ${fmt(hh2/bb)} &nbsp;→&nbsp; α = ${fA(atan(hh2/bb))}°`;
+  const st1 = `${Fz} = m · g = ${m} · 9,81 = ${fmt(fz)} N`;
+  const st2 = `Op het eindpunt werken drie krachten: ${Fz} (omlaag), de kabelkracht ${F('k')} (schuin naar de muur toe) en de kracht van de stang ${F('st')} (horizontaal, van de muur af). Ontbind ${F('k')}: verticaal ${F('k,y')} = ${F('k')} · sin α, horizontaal ${F('k,x')} = ${F('k')} · cos α.`;
+  const st3 = `Verticaal evenwicht: ${F('k,y')} = ${Fz} &nbsp;→&nbsp; ${F('k')} · sin α = ${fmt(fz)} N &nbsp;→&nbsp; ${F('k')} = ${fmt(fz)} / sin ${fA(a)}° = ${fmt(fk)} N`;
+  const aW = asin(Math.min(1,hh/bb));
+  if (v==='Fk'){
+    Object.assign(o,{given:[['m (bord)',m+' kg'],['b (stang)',num(bb)+' m'],['h (kabelpunt boven de stang)',num(hh)+' m']], ask:`Bereken de kracht ${F('k')} in de kabel.`, sym:F('k'), unit:'N', ans:fk,
+      steps:[stA(hh), st1, st2, st3.replace(`= ${fmt(fk)} N`,`= <b>${fmt(fk)} N</b>`)],
+      errs:[e(fz/sin(aW),'Je hebt de hoek met sin⁻¹ berekend. h en b zijn allebei rechthoekszijden: tan α = h / b.'), e(fz/cos(a),'Je hebt cos gebruikt. De verticale component van de kabelkracht ligt tegenover α (α zit tussen kabel en stang): sin.'),
+        e(fz*sin(a),MSG.mul), e(fz/tan(a),`Dat is de kracht in de stang (horizontaal). Gevraagd is de kabelkracht zelf: ${F('k')} = ${Fz} / sin α.`), e(m/sin(a),MSG.m), e(fz/Math.sin(a),MSG.rad)]});
+  } else if (v==='Fst'){
+    Object.assign(o,{given:[['m (bord)',m+' kg'],['b (stang)',num(bb)+' m'],['h (kabelpunt boven de stang)',num(hh)+' m']], ask:`Met welke kracht ${F('st')} duwt de stang tegen het eindpunt?`, sym:F('st'), unit:'N', ans:fst,
+      steps:[stA(hh), st1, st2, st3, `Horizontaal evenwicht: ${F('st')} = ${F('k,x')} = ${F('k')} · cos α = ${fmt(fk)} · cos ${fA(a)}° = <b>${fmt(fst)} N</b> &nbsp;(of direct: ${F('st')} = ${Fz} / tan α)`],
+      errs:[e(fz/tan(aW),'Je hebt de hoek met sin⁻¹ berekend. h en b zijn allebei rechthoekszijden: tan α = h / b.'), e(fk,`Dat is de kabelkracht. De stang levert alleen de horizontale component: ${F('k')} · cos α.`),
+        e(fz*tan(a),MSG.mul), e(fz,'De stang draagt niets verticaal; die kracht is horizontaal en volgt uit de horizontale component van de kabelkracht.'), e(m/tan(a),MSG.m), e(fz/Math.tan(a),MSG.rad)]});
   } else {
-    const ds = pick([0.10,0.15,0.20,0.25,0.30,0.40,0.50]), L = rint(10,50)/10, ans = lam*1e-9*L/(ds*1e-3)*1e3, ths = asin(lam*1e-9/(ds*1e-3)); o.a = ths;
-    Object.assign(o,{title:'Dubbelspleet (kleine hoeken)', given:[['d (spleetafstand)',num(ds)+' mm'],['λ',lam+' nm'],['L (spleet–scherm)',num(L)+' m']], ask:'Bereken de afstand Δx tussen twee naast elkaar gelegen maxima op het scherm, in mm.', sym:'Δx', unit:'mm', ans,
-      steps:[`1e orde: sin θ = λ / d = ${fmt(lam*1e-9)} / ${fmt(ds*1e-3)} = ${fmt(lam*1e-9/(ds*1e-3))} &nbsp;→&nbsp; θ = ${fmt(ths)}° — een héél kleine hoek!`,
-        `Op het scherm: tan θ = Δx / L &nbsp;→&nbsp; Δx = L · tan θ`,
-        `Bij zo'n kleine hoek geldt sin θ ≈ tan θ ≈ θ (rad). Dus Δx ≈ L · sin θ = L · λ / d`,
-        `Δx = ${num(L)} · ${fmt(lam*1e-9)} / ${fmt(ds*1e-3)} = ${fmt(ans*1e-3)} m = <b>${fmt(ans)} mm</b>`],
-      errs:[e(ans*1e-3,'Je antwoord staat in meter. Gevraagd is mm: × 1000.'), e(ans*1e3,'Je hebt waarschijnlijk d in mm laten staan of de omrekening dubbel gedaan. Reken alles eerst om naar meter.'), e(ans/2,'Je hebt de afstand tot een halve periode genomen. Naburige maxima liggen L · λ / d uit elkaar.'), e(L*(ds*1e-3)/(lam*1e-9)*1e3,'Je hebt d en λ verwisseld: Δx = L · λ / d.')]});
+    const fkr = rs(fk), ar = asin(fz/fkr), ans = bb*tan(ar);
+    Object.assign(o,{given:[['m (bord)',m+' kg'],['b (stang)',num(bb)+' m'],[F('k')+' (maximaal)',fmt(fkr)+' N']], ask:'De kabel kan maximaal deze kracht hebben. Hoe hoog boven de stang moet de kabel minstens aan de muur vastzitten (h)?', sym:'h', unit:'m', ans,
+      steps:[st1, st2, `Nu andersom: eerst de hoek uit de krachten. Verticaal: ${F('k')} · sin α = ${Fz} &nbsp;→&nbsp; sin α = ${fmt(fz)} / ${fmt(fkr)} = ${fmt(fz/fkr)} &nbsp;→&nbsp; α = ${fA(ar)}°`,
+        `Dan de afstand: tan α = h / b &nbsp;→&nbsp; h = b · tan α = ${num(bb)} · tan ${fA(ar)}° = <b>${fmt(ans)} m</b>`, `Zit de kabel lager, dan wordt α kleiner en de kabelkracht groter dan toegestaan.`],
+      errs:[e(bb*sin(ar),'Je hebt sin gebruikt voor de afstand. h en b zijn allebei rechthoekszijden: h = b · tan α.'), e(bb*tan(acos(Math.min(1,fz/fkr))),'Je hebt cos⁻¹ gebruikt. De verticale component (= F<sub>z</sub>) ligt tegenover α: sin α = F<sub>z</sub> / F<sub>k</sub>.'),
+        e(bb/tan(ar),MSG.mul), e(bb*Math.tan(ar),MSG.rad)]});
   }
-  o.rel = !o.isAngle;
-  o.hint = 'Zet eerst alles in meter (nm = 10<sup>−9</sup> m, mm = 10<sup>−3</sup> m; tralie: d = 1/N). Gebruik d·sin θ = n·λ voor de hoek, en tan θ = x / L voor het scherm.';
-  o.insight = 'Bij een dubbelspleet zijn de hoeken zo klein dat sin θ ≈ tan θ, dus Δx = λL/d. Bij een tralie zijn de hoeken groot en moet je echt met θ en tan θ rekenen.';
+  o.vals = {z:[fz,'N'], k:[v==='h'?rs(fk):fk,'N'], st:[fst,'N'], kx:[fst,'N'], ky:[fz,'N']};
+  o.known = {Fk:['z'], Fst:['z'], h:['z','k']}[v]; o.ak = {Fk:['k'], Fst:['st'], h:[]}[v];
+  o.hint = 'Eerst de hoek uit de afstanden: tan α = h / b. Dan het eindpunt: verticaal moet de kabel het bord dragen (F<sub>k</sub> · sin α = F<sub>z</sub>), horizontaal duwt de stang even hard terug als de kabel trekt (F<sub>st</sub> = F<sub>k</sub> · cos α).';
+  o.insight = 'Hoe lager de kabel aan de muur zit, hoe kleiner α en hoe groter de krachten in kabel én stang. Daarom zie je bij zware borden de kabel vaak hoog aan de gevel.';
   o.draw = show => {
-    const gx=110, sx=340, cy=160, ang = Math.min(o.a, 26), drawAng = (v==='dx') ? 9 : ang;
-    let s = `<rect x="10" y="${cy-12}" width="50" height="24" rx="4" fill="#333"/>` + txt(35,cy+26,'laser','#555',12);
-    s += line({x:60,y:cy},{x:gx,y:cy},'#e33',3);
-    s += `<line x1="${gx}" y1="40" x2="${gx}" y2="280" stroke="#333" stroke-width="3" stroke-dasharray="3 3"/>` + txt(gx+6,30, v==='dx'?'dubbelspleet':'tralie','#333',12,'start');
-    s += `<rect x="${sx}" y="20" width="10" height="280" fill="#ddd" stroke="#999"/>` + txt(sx+5,312,'scherm','#555',12);
-    const P={x:gx,y:cy}, yo=(sx-gx)*Math.tan(rad(drawAng));
-    s += line(P,{x:sx,y:cy},'#e33',1.5,'') + line(P,{x:sx,y:cy-yo},'#e33',1.5) + line(P,{x:sx,y:cy+yo},'#e33',1.5);
-    for (const y of [cy,cy-yo,cy+yo]) s += `<circle cx="${sx+5}" cy="${y.toFixed(1)}" r="5" fill="#e33"/>`;
-    s += arc(P,70,0,drawAng,'#c0392b', v==='theta' ? 'θ = ?' : 'θ',16);
-    s += line({x:gx,y:288},{x:sx,y:288},'#555',1.2) + txt((gx+sx)/2,278,'L','#555',13);
-    { const bx=sx+16, w=10, y1=cy-yo, y2=cy, m=(y1+y2)/2;
-      s += `<path d="M ${bx} ${y1.toFixed(1)} C ${bx+w} ${y1.toFixed(1)}, ${bx} ${m.toFixed(1)}, ${bx+w} ${m.toFixed(1)} C ${bx} ${m.toFixed(1)}, ${bx+w} ${y2.toFixed(1)}, ${bx} ${y2.toFixed(1)}" fill="none" stroke="#1f8a4c" stroke-width="2"/>`;
-      s += txt(bx+w+5, m, v==='dx'?'Δx':'x', '#1f8a4c', 14, 'start'); }
-    if (v==='dx' || drawAng<o.a-0.01) s += txt(170,12,'(hoek overdreven / niet op schaal)','#8a93a3',11,'start');
-    if (show==='c'){ const ti=Math.max(drawAng,16), u=dir(ti), S1={x:32,y:62}, S2={x:32,y:122}, Fp=mv(S2,u,60*sin(ti)); triC(S1,Fp,S2,{noMark:true,sym:'θ',n:{S:'d',A:'',O:'Δs'}}); }
-    if (show==='c') s += triC(P,{x:sx,y:cy},{x:sx,y:cy-yo},{sym:'θ',n:{S:'',A:'L',O:v==='dx'?'Δx':'x'}});
-    if (show){   // vergroting van de tralie: tweede rechthoekige driehoek (d en weglengteverschil)
-      const bx=8, by=40, bw=96, bh=100, ti=Math.max(drawAng,16), u=dir(ti), S1={x:32,y:62}, S2={x:32,y:122};
-      const Fp=mv(S2,u,60*sin(ti)), col='#b26a00';
-      s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="#fff" stroke="#8a93a3"/>` + line({x:bx+bw,y:by+bh/2},{x:gx,y:cy},'#8a93a3',1,'3 3');
-      s += `<line x1="32" y1="${by+6}" x2="32" y2="${by+bh-6}" stroke="#333" stroke-width="2" stroke-dasharray="3 3"/>`;
-      s += line(S1,mv(S1,u,62),'#e33',1.5) + line(S2,mv(S2,u,62),'#e33',1.5) + line(S1,Fp,'#8a93a3',1.2,'3 3');
-      s += line(S2,Fp,col,3);
-      s += `<circle cx="${S1.x}" cy="${S1.y}" r="2.5" fill="#333"/><circle cx="${S2.x}" cy="${S2.y}" r="2.5" fill="#333"/>`;
-      const q=6, n1=dir(ti+180), n2={x:S1.x-Fp.x,y:S1.y-Fp.y}, ln=Math.hypot(n2.x,n2.y)||1;
-      const a1={x:Fp.x+n1.x*q,y:Fp.y+n1.y*q}, a2={x:Fp.x+n2.x/ln*q,y:Fp.y+n2.y/ln*q};
-      s += `<path d="M ${a1.x.toFixed(1)} ${a1.y.toFixed(1)} L ${(a1.x+a2.x-Fp.x).toFixed(1)} ${(a1.y+a2.y-Fp.y).toFixed(1)} L ${a2.x.toFixed(1)} ${a2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.3"/>`;
-      s += arc(S1,13,270,270+ti,'#c0392b','',0) + txt(S1.x+7,S1.y+22,'θ','#c0392b',11,'start');
-      s += txt(26,(S1.y+S2.y)/2,'d','#333',13,'end') + txt((S2.x+Fp.x)/2+6,(S2.y+Fp.y)/2+12,'Δs','#b26a00',12,'start');
-      s += txt(bx+bw/2,by+bh+10,'vergroting','#8a93a3',10);
+    const W={x:40,y:218}, bp=175, E={x:W.x+bp,y:W.y}, K={x:W.x,y:W.y-bp*tan(a)};
+    let s = `<rect x="14" y="30" width="26" height="270" fill="#d9d3c7"/>`;
+    for (let y=34;y<300;y+=14) s += line({x:40,y},{x:30,y:y+10},'#9a917f',1.2);
+    s += line({x:40,y:30},{x:40,y:300},'#555',2);
+    s += line(W,E,'#555',6) + line(K,E,'#444',2);
+    s += `<rect x="${E.x-34}" y="${E.y+16}" width="68" height="36" rx="4" fill="#fff" stroke="#c62d2d" stroke-width="2"/>` + line({x:E.x-24,y:E.y},{x:E.x-24,y:E.y+16},'#555',1.5) + line({x:E.x+24,y:E.y},{x:E.x+24,y:E.y+16},'#555',1.5);
+    // maten
+    s += line({x:W.x,y:W.y+64},{x:E.x,y:W.y+64},'#555',1.2) + line({x:W.x,y:W.y+58},{x:W.x,y:W.y+70},'#555',1.2) + line({x:E.x,y:W.y+58},{x:E.x,y:W.y+70},'#555',1.2) + txt((W.x+E.x)/2,W.y+78,`b = ${num(bb)} m`,'#555',13);
+    s += line({x:W.x+12,y:K.y},{x:W.x+12,y:W.y},'#555',1.2) + line({x:W.x+6,y:K.y},{x:W.x+18,y:K.y},'#555',1.2) + txt(W.x+18,(K.y+W.y)/2, v==='h' ? 'h = ?' : `h = ${num(hh)} m`,'#555',13,'start');
+    s += arc(E,30,180-a,180,'#c0392b','α',12,'in');
+    const k = 60/fz, Tk = mv(E,dir(180-a),fk*k), Ts = mv(E,dir(0),fst*k), Tz = mv(E,dir(270),60);
+    if (show){
+      const X = mv(E,dir(180),fst*k), Y = mv(E,dir(90),fz*k);
+      s += line(X,Tk,'#9aa',1.5,'3 4') + line(Y,Tk,'#9aa',1.5,'3 4');
+      s += arrow(E,X,C.comp,{dash:true}) + txt(E.x-40,E.y+16,FV(o,show,'kx',lab('F','k,x')),C.comp,13,'end');
+      s += arrow(E,Y,C.comp,{dash:true}) + txt(E.x+4,Y.y-12,FV(o,show,'ky',lab('F','k,y')),C.comp,13,'start');
+    }
+    { const M = mv(E,dir(180-a),fk*k*0.55); s += arrow(E,Tk,C.s,{w:3.5}) + txt(M.x+sin(a)*12,M.y-cos(a)*12-4,FV(o,show,'k',lab('F','k')),C.s,13,'start'); }
+    if (v==='Fst' || show===true || show==='c') s += arrow(E,Ts,C.t,{}) + txt(Ts.x,E.y+14,FV(o,show,'st',lab('F','st')),C.t,13,'end');
+    s += arrow(E,Tz,C.z,{}) + txt(E.x-40,E.y+44,FV(o,show,'z',lab('F','z')),C.z,13,'end');
+    if (show==='c'){
+      triC(E,W,K,{noMark:true,title:'afstanden',n:{S:'kabel',A:`b = ${num(bb)} m`,O:`h = ${num(hh)} m`}});
+      s += triC(E,mv(E,dir(180),fst*k),Tk,{title:'kabelkracht ontbinden',n:{S:lab('F','k'),A:lab('F','k,x'),O:lab('F','k,y')}});
     }
     return svgWrap(s);
   };
-  return o;
-}
-
-/* ---------- V4. Hoeken in het magneetveld ---------- */
-function genMagneet(not){
-  const v = pickVar(['FL','Bh','incl','r'], not);
-  const o = {v, deep:true, title:'Hoeken in het magneetveld'};
-  if (v==='FL'){
-    const B = rint(10,80)/100, I = rint(2,8), l = rint(5,30), a = rint(20,70), ans = B*I*(l/100)*sin(a);
-    Object.assign(o,{a, showA:true, title:'Stroomdraad schuin in een magneetveld',
-      intro:'Een rechte stroomdraad ligt in een homogeen magneetveld. De draad maakt een hoek α met de veldlijnen. De formule F<sub>L</sub> = B · I · ℓ geldt alleen als B loodrecht op de draad staat.',
-      given:[['B',num(B)+' T'],['I',I+' A'],['ℓ (in het veld)',l+' cm'],['α',a+'°']], ask:'Bereken de grootte van de lorentzkracht F<sub>L</sub> op de draad.', sym:F('L'), unit:'N', ans,
-      steps:[`Ontbind B in een component <b>langs</b> de draad (B<sub>∥</sub>) en <b>loodrecht</b> op de draad (B<sub>⊥</sub>). Alleen B<sub>⊥</sub> levert een lorentzkracht.`,
-        `B is de schuine zijde; B<sub>⊥</sub> ligt tegenover α (α zit tussen draad en veld). SOS: B<sub>⊥</sub> = B · sin α = ${num(B)} · sin ${a}° = ${fmt(B*sin(a))} T`,
-        `ℓ = ${l} cm = ${num(l/100)} m`,
-        `F<sub>L</sub> = B<sub>⊥</sub> · I · ℓ = ${fmt(B*sin(a))} · ${I} · ${num(l/100)} = <b>${fmt(ans)} N</b>`,
-        `Richting (rechterhand, Ik Ben Lorentz): F<sub>L</sub> staat loodrecht op draad én veld, hier het papier in (⊗).`],
-      errs:[e(B*I*(l/100)*cos(a),'Je hebt cos gebruikt. De component van B loodrecht op de draad ligt tegenover α: sin.'), e(B*I*l/100,'Je hebt F<sub>L</sub> = B·I·ℓ gebruikt zonder rekening te houden met de hoek. Alleen B<sub>⊥</sub> = B · sin α telt.'),
-        e(B*I*l*sin(a),'Je bent vergeten ℓ om te rekenen van cm naar m.'), e(B*I*(l/100)*Math.sin(a),MSG.rad)]});
-    o.hint = 'Alleen de component van B loodrecht op de stroom geeft een kracht. Is α de hoek tussen draad en veld, dan is dat B · sin α.';
-    o.insight = 'Ligt de draad evenwijdig aan het veld (α = 0°), dan is F<sub>L</sub> = 0. Staat hij er loodrecht op (α = 90°), dan is F<sub>L</sub> maximaal.';
-    o.draw = show => {
-      let s=''; for (let y=45;y<=285;y+=48) s += arrow({x:15,y},{x:390,y},'#9db8ea',{w:1.5});
-      s += txt(392,30,`B = ${num(B)} T`,'#2f6fd6',14,'end');
-      const O={x:200,y:165}, d1=mv(O,dir(a),140), d2=mv(O,dir(a+180),140);
-      s += line(d2,d1,'#1f8a4c',5) + arrow(mv(O,dir(a),40),mv(O,dir(a),95),C.I,{w:3,label:'I',off:{x:-10,y:-4}});
-      s += line(O,{x:330,y:165},'#2f6fd6',1.5,'4 4') + arc(O,46,0,a,'#c0392b',angLab(o),30);
-      if (show){
-        const L=110, Bv=mv(O,dir(0),L), Bpar=mv(O,dir(a),L*cos(a)), Bperp=mv(O,dir(a-90),L*sin(a));
-        s += arrow(O,Bv,C.B,{w:3.5,label:'B',off:{x:6,y:12}}) + line(Bpar,Bv,'#9aa',1.5,'3 4') + line(Bperp,Bv,'#9aa',1.5,'3 4');
-        s += arrow(O,Bperp,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>'});
-        s += `<circle cx="28" cy="302" r="12" fill="#fff" stroke="#d0342c" stroke-width="2.5"/><line x1="20" y1="294" x2="36" y2="310" stroke="#d0342c" stroke-width="2.5"/><line x1="36" y1="294" x2="20" y2="310" stroke="#d0342c" stroke-width="2.5"/>` + txt(48,302,lab('F','L')+' het papier in','#d0342c',13,'start');
-      }
-      if (show==='c'){ const Lb=110; s += triC(O,mv(O,dir(a),Lb*cos(a)),mv(O,dir(0),Lb),{n:{S:'B',A:'B<tspan baseline-shift="sub" font-size="0.72em">∥</tspan>',O:'B<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>'}}); }
-    return svgWrap(s);
-    };
-  } else if (v==='Bh' || v==='incl'){
-    const B = rint(46,52), i = rint(60,72), bh = B*cos(i), bv = B*sin(i);
-    Object.assign(o,{a:i, title:'Aardmagnetisch veld en inclinatie',
-      intro:'Het magnetisch veld van de aarde loopt in Nederland schuin de grond in. De hoek tussen de veldrichting en de horizontaal heet de <b>inclinatie</b> i. Een gewoon kompas wijst alleen in de richting van de horizontale component B<sub>h</sub>.'});
-    if (v==='Bh'){
-      const ans = bh; o.showA = true;
-      Object.assign(o,{given:[['B',B+' µT'],['i',i+'°']], ask:'Bereken de horizontale component B<sub>h</sub> van het aardmagnetisch veld.', sym:'B<sub>h</sub>', unit:'µT', ans,
-        steps:['B is de schuine zijde. B<sub>h</sub> ligt langs de grond, tegen de hoek i aan → aanliggend.', `CAS: B<sub>h</sub> = B · cos i = ${B} · cos ${i}° = <b>${fmt(ans)} µT</b>`,
-          `De verticale component is B<sub>v</sub> = B · sin i = ${fmt(bv)} µT: groter dan B<sub>h</sub>!`],
-        errs:[e(bv,'Je hebt sin gebruikt; dat geeft de verticale component. De horizontale component ligt tegen i aan: cos.'), e(B*Math.cos(i),MSG.rad), e(B/cos(i),MSG.mul)]});
-    } else {
-      const bhr = rs(bh), bvr = rs(bv), ans = atan(bvr/bhr); o.showA=false;
-      Object.assign(o,{given:[['B<sub>h</sub>',fmt(bhr)+' µT'],['B<sub>v</sub>',fmt(bvr)+' µT']], ask:'Bereken de inclinatie i.', sym:'i', unit:'°', ans, isAngle:true,
-        steps:['B<sub>v</sub> ligt tegenover i, B<sub>h</sub> ligt ertegen aan. Je kent twee rechthoekszijden → TOA.', `tan i = B<sub>v</sub> / B<sub>h</sub> = ${fmt(bvr)} / ${fmt(bhr)} = ${fmt(bvr/bhr)}`, `i = tan⁻¹(${fmt(bvr/bhr)}) = <b>${fA(ans)}°</b>`],
-        errs:[e(90-ans,MSG.compl), e(rad(ans),MSG.radA)]});
-    }
-    o.hint = 'De inclinatie i is de hoek tussen het veld en de <b>horizontaal</b>. Horizontale component: B · cos i. Verticale component: B · sin i.';
-    o.insight = 'Aan de magnetische polen is i = 90° en heeft een kompas geen horizontale component meer om op te richten. Op de evenaar is i ≈ 0°.';
-    o.draw = show => {
-      const O={x:110,y:120}, L=180, T=mv(O,dir(-i),L);
-      let s = `<rect x="0" y="120" width="400" height="200" fill="#efe6d6"/>` + line({x:0,y:120},{x:400,y:120},'#8a7350',2);
-      s += txt(370,104,'noord →','#555',13,'end') + txt(30,104,'zuid','#555',13,'start');
-      s += line(O,{x:360,y:120},'#aab',1.5,'4 4') + arc(O,52,-i,0,'#c0392b',angLab(o,'i',i),32);
-      {
-        const X=mv(O,dir(0),L*cos(i)), Y=mv(O,dir(-90),L*sin(i));
-        const bhv = v==='incl'?rs(bh):bh, bvv = v==='incl'?rs(bv):bv, BH = (show===true||v==='incl') ? ` = ${fmtS(bhv)} µT` : ' = ?', BV = (show===true||v==='incl') ? ` = ${fmtS(bvv)} µT` : '';
-        if (show) s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
-        s += arrow(O,X,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">h</tspan>'+BH,off:{x:-46,y:-16},ld:0,size:13});
-        if (show || v==='incl') s += arrow(O,Y,C.comp,{dash:true,label:'B<tspan baseline-shift="sub" font-size="0.72em">v</tspan>'+BV,off:{x:BV?-44:-16,y:0},ld:0,size:13});
-      }
-      s += arrow(O,T,C.B,{w:3.5,label:(v==='Bh'||show===true)?`B = ${fmtS(v==='Bh'?B:Math.hypot(rs(bh),rs(bv)))} µT`:'B',off:{x:30,y:0},size:13});
-      if (show==='c') s += triC(O,mv(O,dir(0),L*cos(i)),T,{sym:'i',n:{S:'B',A:'B<tspan baseline-shift="sub" font-size="0.72em">h</tspan>',O:'B<tspan baseline-shift="sub" font-size="0.72em">v</tspan>'}});
-    return svgWrap(s);
-    };
-  } else {
-    const prot = Math.random()<0.6, m = prot?MP:ME, nm = prot?'proton':'elektron';
-    const vv = prot ? rint(5,40)*1e5 : rint(5,40)*1e6, B = prot ? rint(5,50)/100 : rint(2,20)/1000, a = rint(20,70);
-    const vp = vv*sin(a), ans = m*vp/(B*QE);
-    Object.assign(o,{a, showA:true, title:'Geladen deeltje schuin in een magneetveld',
-      intro:`Een ${nm} komt met snelheid v een homogeen magneetveld binnen, onder een hoek α met de veldlijnen. Het deeltje beschrijft een spiraalbaan (helix).`,
-      given:[['v',fmt(vv)+' m/s'],['B',fmt(B)+' T'],['α',a+'°'],['m',fmt(m)+' kg'],['q',fmt(QE)+' C']], ask:'Bereken de straal r van de cirkelbeweging (gezien langs de veldlijnen).', sym:'r', unit:'m', ans, rel:true,
-      steps:[`Ontbind v in een component langs B (v<sub>∥</sub>) en loodrecht op B (v<sub>⊥</sub>). Alleen v<sub>⊥</sub> geeft een lorentzkracht; v<sub>∥</sub> blijft constant.`,
-        `v is de schuine zijde, v<sub>⊥</sub> ligt tegenover α. SOS: v<sub>⊥</sub> = v · sin α = ${fmt(vv)} · sin ${a}° = ${fmt(vp)} m/s`,
-        `De lorentzkracht levert de middelpuntzoekende kracht: B · q · v<sub>⊥</sub> = m · v<sub>⊥</sub>² / r &nbsp;→&nbsp; r = m · v<sub>⊥</sub> / (B · q)`,
-        `r = ${fmt(m)} · ${fmt(vp)} / (${fmt(B)} · ${fmt(QE)}) = <b>${fmt(ans)} m</b>`,
-        `Door v<sub>∥</sub> = v · cos α = ${fmt(vv*cos(a))} m/s schuift de cirkel op langs de veldlijnen: een spiraal.`],
-      errs:[e(m*vv/(B*QE),'Je hebt de hele snelheid v gebruikt. Alleen de component loodrecht op B (v · sin α) zorgt voor de cirkelbeweging.'), e(m*vv*cos(a)/(B*QE),'Je hebt cos gebruikt; dat geeft v<sub>∥</sub> (langs het veld). Voor de cirkel heb je v<sub>⊥</sub> = v · sin α nodig.'), e(m*vv*Math.sin(a)/(B*QE),MSG.rad), e((prot?ME:MP)*vp/(B*QE),'Je hebt de verkeerde massa gebruikt (proton ↔ elektron).')]});
-    o.hint = 'Splits v in v<sub>⊥</sub> = v · sin α (geeft de cirkel) en v<sub>∥</sub> = v · cos α (schuift langs het veld). Gebruik daarna F<sub>L</sub> = F<sub>mpz</sub>.';
-    o.insight = 'Zo ontstaat het noorderlicht: geladen deeltjes van de zon draaien in spiralen langs de veldlijnen van de aarde naar de polen.';
-    o.draw = show => {
-      let s=''; for (let y=40;y<=290;y+=50) s += arrow({x:15,y},{x:390,y},'#9db8ea',{w:1.5});
-      s += txt(392,25,`B = ${fmtS(B)} T`,'#2f6fd6',14,'end');
-      const P={x:110,y:220}, L=150, T=mv(P,dir(a),L);
-      s += `<circle cx="${P.x}" cy="${P.y}" r="8" fill="${prot?'#d0342c':'#2f6fd6'}"/>` + txt(P.x-16,P.y+16,prot?'+':'−','#333',16);
-      s += line(P,{x:330,y:220},'#aab',1.5,'4 4') + arc(P,46,0,a,'#c0392b',angLab(o),30);
-      if (show){
-        const X=mv(P,dir(0),L*cos(a)), Y=mv(P,dir(90),L*sin(a));
-        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4');
-        s += arrow(P,X,C.comp,{dash:true,label:'v<tspan baseline-shift="sub" font-size="0.72em">∥</tspan>',off:{x:-20,y:16},ld:0}) + arrow(P,Y,C.comp,{dash:true,label:'v<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>',off:{x:-16,y:0},ld:0});
-        let hp=''; for (let t=0;t<=4*Math.PI;t+=0.15){ const x=250+t*9, y=110+28*Math.cos(t), yy=y; hp+=(t===0?'M':'L')+x.toFixed(1)+' '+yy.toFixed(1)+' '; }
-        s += `<path d="${hp}" fill="none" stroke="#e07b00" stroke-width="1.5" stroke-dasharray="3 2"/>` + txt(310,62,'helix (zijaanzicht)','#e07b00',11);
-      }
-      s += arrow(P,T,C.v,{w:3.5,label:'v'});
-      if (show==='c') s += triC(P,mv(P,dir(0),L*cos(a)),T,{n:{S:'v',A:'v<tspan baseline-shift="sub" font-size="0.72em">∥</tspan>',O:'v<tspan baseline-shift="sub" font-size="0.72em">⊥</tspan>'}});
-    return svgWrap(s);
-    };
-  }
   return o;
 }
 
@@ -1304,11 +1221,10 @@ const SCEN = [
   {id:'lading',    name:'Geladen balletjes', gen:genLading, lvl:2},
   {id:'ongelijk',  name:'Ongelijke touwen',  gen:genOngelijk, deep:true, lvl:3},
   {id:'kabel',     name:'Verkeerslicht aan kabel', gen:genKabel, deep:true, lvl:3},
-  {id:'parallax',  name:'Parallax',          gen:genParallax, deep:true, lvl:3},
-  {id:'interf',    name:'Interferentie',     gen:genInterf,   deep:true, lvl:3},
-  {id:'magneet',   name:'Magneetveld',       gen:genMagneet,  deep:true, lvl:3},
+  {id:'heltrek',   name:'Krat de helling op', gen:genHelTrek, deep:true, lvl:3},
+  {id:'muur',      name:'Reclamebord aan muur', gen:genMuur, deep:true, lvl:3},
 ];
-const MIRSET = {loodrecht:'xy', ontbinden:'xy', sleep:'xy', interf:'xy', magneet:''};
+const MIRSET = {loodrecht:'xy', ontbinden:'xy', sleep:'xy'};
 for (const sc of SCEN){
   const g0 = sc.gen, mir = MIRSET[sc.id] ?? 'x';
   sc.gen = not => {
@@ -1320,7 +1236,7 @@ for (const sc of SCEN){
     return o;
   };
 }
-const sel = new Set(SCEN.map(s=>s.id).filter(id => !['interf','magneet'].includes(id)));   // interferentie en magneetveld standaard uit
+const sel = new Set(SCEN.map(s=>s.id));
 let level = 1, cur = null, curScen = null, answered = false;
 const LVL = ['', 'Niveau 1 · basis', 'Niveau 2 · toegepast', 'Niveau 3 · uitdagend'];
 function renderLevels(){
