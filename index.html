@@ -289,7 +289,7 @@ function triC(V,Rt,H,opt={}){
   if (opt.noMark) return '';
   const col='#b26a00', u1={x:V.x-Rt.x,y:V.y-Rt.y}, u2={x:H.x-Rt.x,y:H.y-Rt.y}, l1=Math.hypot(u1.x,u1.y)||1, l2=Math.hypot(u2.x,u2.y)||1, q=Math.min(9,l1/3,l2/3);
   const a1={x:Rt.x+u1.x/l1*q,y:Rt.y+u1.y/l1*q}, a2={x:Rt.x+u2.x/l2*q,y:Rt.y+u2.y/l2*q};
-  let s = `<path d="M ${a1.x.toFixed(1)} ${a1.y.toFixed(1)} L ${(a1.x+a2.x-Rt.x).toFixed(1)} ${(a1.y+a2.y-Rt.y).toFixed(1)} L ${a2.x.toFixed(1)} ${a2.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+  let s = '';   // geen rechte-hoekjes in de tekening; die staan in de losse driehoek eronder
   if (opt.arc){
     const ang = (p,q) => deg(Math.atan2(-(q.y-p.y), q.x-p.x));
     let b1 = ang(V,Rt), b2 = ang(V,H); if (b2 < b1) [b1,b2] = [b2,b1]; if (b2-b1 > 180){ const t=b1; b1=b2; b2=t+360; }
