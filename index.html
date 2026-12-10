@@ -253,6 +253,14 @@ function arc(c,r,a1,a2,col='#c0392b',label='',lr=14,mode='auto'){
   pt.x = Math.max(w/2+3, Math.min(397-w/2, pt.x));   // binnen de tekening houden
   return s + txt(pt.x, pt.y, label, col, 14);
 }
+// gespiegelde zwaartekracht F_z' (omhoog) + parallellogram met de twee touwkrachten
+function mirZ(P, Lz, T1, T2, o, show, lx){
+  const Z = {x:P.x, y:P.y-Lz};
+  let s = line(T1,Z,'#9aa',1.5,'3 4') + line(T2,Z,'#9aa',1.5,'3 4');
+  s += arrow(P,Z,'#7fa8ea',{w:3});
+  s += txt(Z.x+(lx||10), Z.y+8, lab('F','z')+"′", '#2f6fd6', 13, 'start');
+  return s;
+}
 function ceiling(x1,x2,y){
   let s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#444" stroke-width="3"/>`;
   for(let x=x1;x<x2;x+=14) s+=`<line x1="${x}" y1="${y}" x2="${x+10}" y2="${y-10}" stroke="#999" stroke-width="1.5"/>`;
@@ -483,32 +491,34 @@ function genLamp(not){
         `De horizontale componenten van de twee touwen zijn even groot en tegengesteld: ze heffen elkaar op. Daarom beweegt de lamp niet opzij.`],
       errs:[e(fsr*cos(a),'Je hebt cos gebruikt. Let op: α zit tussen touw en <b>verticaal</b>. De horizontale component ligt dus tegenover α: sin.'), e(fsr*Math.sin(a),MSG.rad), e(fsr/sin(a),MSG.mul), e(2*ans,'Je hebt de horizontale componenten van beide touwen opgeteld, maar die wijzen tegengesteld en er werd naar één touw gevraagd.')]});
   }
+  o.capC = '<b>Gespiegelde zwaartekracht.</b> De lamp hangt stil, dus de twee touwkrachten zijn samen even groot als F<sub>z</sub>, maar omhoog: F<sub>z</sub>′. Elk touw levert de helft daarvan als verticale component.<br>';
   o.hint = 'Kijk tussen welke lijnen α zit: hier is dat het touw en de <b>verticaal</b>. De verticale component ligt dan tegen α aan (cos). En vergeet niet: twee touwen, elk de helft.';
   o.insight = 'Hoe schuiner de touwen (grotere α), hoe groter de spankracht. Bij α = 60° is de spankracht in elk touw al even groot als de hele zwaartekracht!';
   { const f = v==='Fs' ? fs : rs(fs), an = v==='alpha' ? o.ans : a, z = v==='Fsx' ? 2*f*cos(a) : fz;
     o.vals={z:[z,'N'],s:[f,'N'],sx:[f*sin(an),'N'],sy:[z/2,'N']};
     o.known={Fs:['z'],alpha:['z','s'],Fsx:['s']}[v]; o.ak={Fs:['s'],alpha:[],Fsx:['sx']}[v]; }
   o.draw = show => {
-    const top=40, L=150, lamp={x:200,y:top+L*cos(a)};
+    const top=40, L=Math.min(178/sin(a),150/cos(a)), lamp={x:200,y:top+L*cos(a)};
     const A1={x:200-L*sin(a),y:top}, A2={x:200+L*sin(a),y:top};
     let s = ceiling(20,380,top) + line(A1,lamp,'#777',2) + line(A2,lamp,'#777',2);
     s += line(A1,{x:A1.x,y:A1.y+80},'#aab',1.5,'4 4') + line(A2,{x:A2.x,y:A2.y+80},'#aab',1.5,'4 4');
     s += arc(A1,50,270,270+a,'#c0392b','α',12) + arc(A2,50,270-a,270,'#c0392b',angLab(o),12);
     s += `<path d="M ${200-16} ${lamp.y+4} L ${200+16} ${lamp.y+4} L ${200+8} ${lamp.y-10} L ${200-8} ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
-    const Lz = Math.min(125, 278-lamp.y), k = Lz/fz, lf = Math.min(140, fs*k);
+    const Lz = Math.min(140, 338-lamp.y, lamp.y-top-18), k = Lz/fz, lf = fs*k;
     const T2 = mv(lamp,dir(90-a),lf), T1 = mv(lamp,dir(90+a),lf);
+    if (show) s += mirZ(lamp,Lz,T1,T2,o,show);
     if (show || v==='Fsx'){
       const X = mv(lamp,dir(0),lf*sin(a)), Y = mv(lamp,dir(90),lf*cos(a));
       if (show) s += line(X,T2,'#9aa',1.5,'3 4') + line(Y,T2,'#9aa',1.5,'3 4');
       s += arrow(lamp,X,C.comp,{dash:true}) + txt(lamp.x+12,lamp.y+36,FV(o,show,'sx',lab('F','s,x')),C.comp,13,'start');
-      if (show) s += arrow(lamp,Y,C.comp,{dash:true,label:show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),off:{x:0,y:-14},ld:0});
+      if (show) s += arrow(lamp,Y,C.comp,{dash:true}) + txt(Y.x-8,Y.y-9,show==='c' ? lab('F','s,y')+' = ½·'+lab('F','z')+'′' : FV(o,show,'sy',lab('F','s,y')),C.comp,13,'end');
     }
     s += arrow(lamp,T1,C.s,{}) + arrow(lamp,T2,C.s,{});
     { const M1=mv(lamp,dir(90+a),lf*0.3), M2=mv(lamp,dir(90-a),lf*0.3), px=cos(a)*16, py=sin(a)*16;
       s += txt(M1.x-px,M1.y+py,FV(o,show,'s',lab('F','s')),C.s,13,'end') + txt((show||v==='Fsx') ? Math.max(M2.x+px, T2.x+8) : M2.x+px, M2.y+py,FV(o,show,'s',lab('F','s')),C.s,13,'start'); }
     s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+12+Lz},C.z,{label:FV(o,show,'z',lab('F','z'))});
     if (show==='c') s += triC(lamp,mv(lamp,dir(90),lf*cos(a)),T2,{arc:true,n:{S:lab('F','s'),A:lab('F','s,y'),O:lab('F','s,x')}});
-    return svgWrap(s);
+    return svgWrap(s,380);
   };
   return o;
 }
@@ -619,6 +629,7 @@ function genOpzij(not){
         `SOS: sin α = ${F('trek')} / ${Fs} &nbsp;→&nbsp; ${Fs} = ${F('trek')} / sin α = ${fmt(ftr)} / sin ${a}° = <b>${fmt(ans)} N</b>`],
       errs:[e(ftr/cos(a),'Je hebt cos gebruikt. De horizontale component ligt tegenover α (α zit tussen touw en verticaal): sin.'), e(ftr*sin(a),MSG.mul), e(ftr/Math.sin(a),MSG.rad)]});
   }
+  o.capC = '<b>Gespiegelde krachten.</b> Het blokje hangt stil. De verticale component van de spankracht is daarom de gespiegelde F<sub>z</sub> (even groot, omhoog). De horizontale component is de gespiegelde F<sub>trek</sub>.<br>';
   o.hint = 'Drie krachten in evenwicht. De spankracht levert verticaal precies F<sub>z</sub> en horizontaal precies F<sub>trek</sub>. α zit tussen touw en <b>verticaal</b>.';
   o.insight = 'Omdat tan α = F<sub>trek</sub>/F<sub>z</sub>, kun je met deze opstelling een kracht meten door alleen een hoek af te lezen!';
   { let z=fz, t=ft, f=fs;
@@ -636,7 +647,8 @@ function genOpzij(not){
     if (show){
       const Y=mv(B,dir(90),fz*k), X=mv(B,dir(180),ft*k);
       s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
-      s += arrow(B,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:-8},ld:0}) + arrow(B,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-34,y:16},ld:0});
+      const c = show==='c';
+      s += arrow(B,Y,C.comp,{dash:true,label:c ? lab('F','s,y')+' = '+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),off:{x:c?62:48,y:-8},ld:0}) + arrow(B,X,C.comp,{dash:true,label:c ? lab('F','s,x')+' = '+lab('F','trek') : FV(o,show,'sx',lab('F','s,x')),off:{x:c?-50:-34,y:16},ld:0});
       s += arc(B,30,90,90+a,'#c0392b','α',12,'out2');
     }
     { const M=mv(B,dir(90+a),fs*k*0.5); s += arrow(B,Ts,C.s,{}) + txt(M.x-cos(a)*14,M.y+sin(a)*14,FV(o,show,'s',lab('F','s')),C.s,13,'end'); }
@@ -918,6 +930,7 @@ function genLading(not){
         `Bij een kleine hoek is ${Fs} maar een klein beetje groter dan ${Fz}.`],
       errs:[e(fz*cos(a),MSG.mul), e(fz/sin(a),'Je hebt sin gebruikt. F<sub>z</sub> (verticaal) ligt tegen α aan: cos.'), e(fs/1000,'Je antwoord staat in N. Gevraagd is mN: × 1000.'), e(fz/Math.cos(a),MSG.rad)]});
   }
+  o.capC = '<b>Gespiegelde krachten.</b> Het balletje hangt stil. De verticale component van de spankracht is daarom de gespiegelde F<sub>z</sub> (even groot, omhoog). De horizontale component is de gespiegelde F<sub>el</sub>.<br>';
   o.hint = 'Precies hetzelfde als een blokje dat opzij getrokken wordt: de "trekkracht" is nu de elektrische kracht. Let op de eenheden: gram → kg en N ↔ mN.';
   o.insight = `Met de wet van Coulomb (F<sub>el</sub> = f · q<sub>1</sub> · q<sub>2</sub> / r²) kun je uit deze hoek zelfs de lading van de balletjes bepalen.`;
   { const el = v==='alpha'? rs(fe) : fe;
@@ -933,7 +946,8 @@ function genLading(not){
     if (show){
       const Y=mv(R,dir(90),80), X=mv(R,dir(180),fe*k);
       s += line(X,Ts,'#9aa',1.5,'3 4') + line(Y,Ts,'#9aa',1.5,'3 4');
-      s += arrow(R,Y,C.comp,{dash:true,label:FV(o,show,'sy',lab('F','s,y')),off:{x:48,y:50},ld:0}) + arrow(R,X,C.comp,{dash:true,label:FV(o,show,'sx',lab('F','s,x')),off:{x:-52,y:32},ld:0});
+      const c = show==='c';
+      s += arrow(R,Y,C.comp,{dash:true,label:c ? lab('F','s,y')+' = '+lab('F','z') : FV(o,show,'sy',lab('F','s,y')),off:{x:c?62:48,y:50},ld:0}) + arrow(R,X,C.comp,{dash:true,label:c ? lab('F','s,x')+' = '+lab('F','el') : FV(o,show,'sx',lab('F','s,x')),off:{x:-52,y:32},ld:0});
     }
     s += arrow(R,Ts,C.s,{label:FV(o,show,'s',lab('F','s')),off:{x:30,y:-14}}) + arrow(R,mv(R,dir(270),80),C.z,{label:FV(o,show,'z',lab('F','z'))});
     s += arrow(R,mv(R,dir(0),Math.max(22,fe*k)),'#b5651d',{label:FV(o,show,'el',lab('F','el')),off:{x:30,y:0}});
@@ -958,9 +972,10 @@ function genOngelijk(not){
     intro:`Een lamp hangt stil aan twee touwen. Touw 1 maakt een hoek α met de verticaal, touw 2 een hoek β met de verticaal.`,
     given:[['m',num(m)+' kg'],['α',a+'°'],['β',b+'°']]};
   const st = [`${Fz} = m · g = ${num(m)} · 9,81 = ${fmt(fz)} N`,
+    `Spiegel ${Fz}: de lamp hangt stil, dus ${F('1')} en ${F('2')} moeten samen een kracht ${F('z')}′ = ${fmt(fz)} N recht omhoog geven (parallellogram).`,
     `Ontbind beide spankrachten. Touw 1: horizontaal ${F('1')}·sin α, verticaal ${F('1')}·cos α. Touw 2: horizontaal ${F('2')}·sin β, verticaal ${F('2')}·cos β.`,
     `Horizontaal evenwicht: ${F('1')}·sin α = ${F('2')}·sin β &nbsp;→&nbsp; ${F('2')} = ${F('1')} · sin α / sin β = ${fmt(sin(a)/sin(b))} · ${F('1')}`,
-    `Verticaal evenwicht: ${F('1')}·cos α + ${F('2')}·cos β = ${Fz}`];
+    `Verticaal evenwicht: ${F('1')}·cos α + ${F('2')}·cos β = ${F('z')}′ = ${fmt(fz)} N`];
   if (v==='F1'){
     const k = cos(a) + sin(a)/sin(b)*cos(b);
     Object.assign(o,{ask:`Bereken de spankracht ${F('1')} in touw 1.`, sym:F('1'), unit:'N', ans:f1,
@@ -974,7 +989,8 @@ function genOngelijk(not){
         `${F('2')} = ${fmt(fz)} / ${fmt(k)} = <b>${fmt(f2)} N</b> &nbsp;(controle: ${F('2')} = ${Fz}·sin α / sin(α+β))`]),
       errs:[e(f1,`Dat is de spankracht in touw 1. Het touw met de <b>kleinste</b> hoek met de verticaal draagt het meest.`), e(fz/(2*cos(b)),'Je hebt gerekend alsof de touwen symmetrisch hangen (elk de helft). Bij ongelijke hoeken klopt dat niet: stel twee evenwichtsvergelijkingen op.'), e(fz*sin(a)/Math.sin(a+b),MSG.rad), e(m*sin(a)/s,MSG.m), e(fz*cos(a)/s,'Je hebt sin en cos verwisseld. Met α en β gemeten vanaf de verticaal is de horizontale component F·sin en de verticale component F·cos.')]});
   }
-  o.hint = 'Twee onbekenden, dus twee vergelijkingen: horizontaal evenwicht (de horizontale componenten zijn gelijk) en verticaal evenwicht (de verticale componenten samen = F<sub>z</sub>).';
+  o.capC = '<b>Gespiegelde zwaartekracht.</b> De lamp hangt stil, dus F<sub>1</sub> en F<sub>2</sub> zijn samen even groot als F<sub>z</sub>, maar omhoog: F<sub>z</sub>′. Met het parallellogram zie je dat. De stippellijn in het midden is de verticaal: links ervan zit α, rechts β.<br>';
+  o.hint = 'Spiegel F<sub>z</sub>. Twee onbekenden, dus twee vergelijkingen: horizontaal evenwicht (de horizontale componenten zijn gelijk) en verticaal evenwicht (de verticale componenten samen = F<sub>z</sub>).';
   o.insight = 'Het steilste touw (kleinste hoek met de verticaal) draagt altijd het grootste deel van het gewicht.';
   o.vals={z:[fz,'N'],F1:[f1,'N'],F2:[f2,'N']}; o.known=['z']; o.ak=[v];
   o.draw = show => {
@@ -986,17 +1002,18 @@ function genOngelijk(not){
     s += `<path d="M 184 ${lamp.y+4} L 216 ${lamp.y+4} L 208 ${lamp.y-10} L 192 ${lamp.y-10} Z" fill="#555"/><circle cx="200" cy="${lamp.y+10}" r="7" fill="#ffd34d" stroke="#c9a200"/>`;
     const k=125/fz, T1=mv(lamp,dir(90+a),f1*k), T2=mv(lamp,dir(90-b),f2*k);
     if (show){
-      for (const [T,ang,f] of [[T1,90+a,f1],[T2,90-b,f2]]){
-        const hx = f*k*Math.cos(rad(ang)), X={x:lamp.x+hx,y:lamp.y}, Y={x:lamp.x,y:T.y};
-        s += line(X,T,'#9aa',1.5,'3 4') + line(Y,T,'#9aa',1.5,'3 4') + arrow(lamp,X,C.comp,{dash:true});
-      }
-      s += txt(200,312,'horizontale componenten even groot','#1f8a4c',12);
+      // verticale stippellijn door de knoop: scheidt de hoeken α en β
+      s += line(lamp,{x:lamp.x,y:top},'#aab',1.5,'4 4');
+      s += mirZ(lamp,125,T1,T2,o,show);
+      s += line(T1,{x:lamp.x,y:T1.y},'#9aa',1.5,'3 4');   // splitst de driehoek in twee rechthoekige driehoeken
+      s += arc(lamp,22,90,90+a,'#c0392b','α',12,'in') + arc(lamp,30,90-b,90,'#c0392b','β',12,'in');
+      s += txt(200,312,'F₁ en F₂ samen = gespiegelde F_z','#2f6fd6',12).replace('F_z','F<tspan baseline-shift="sub" font-size="0.72em">z</tspan>');
     }
     s += arrow(lamp,T1,C.s,{}) + arrow(lamp,T2,C.s,{});
     { const M1=mv(lamp,dir(90+a),f1*k*0.4), M2=mv(lamp,dir(90-b),f2*k*0.4);
       s += txt(M1.x-cos(a)*16,M1.y+sin(a)*16,FV(o,show,'F1',lab('F','1')),C.s,13,'end') + txt(M2.x+cos(b)*16,M2.y+sin(b)*16,FV(o,show,'F2',lab('F','2')),C.s,13,'start'); }
     s += arrow({x:200,y:lamp.y+12},{x:200,y:lamp.y+100},C.z,{}) + txt(208,lamp.y+96,FV(o,show,'z',lab('F','z')),C.z,13,'start');
-    if (show==='c') s += triC(lamp,{x:lamp.x,y:T1.y},T1,{arc:true,n:{S:lab('F','1'),A:lab('F','1,y'),O:lab('F','1,x')}}) + triC(lamp,{x:lamp.x,y:T2.y},T2,{arc:true,sym:'β',n:{S:lab('F','2'),A:lab('F','2,y'),O:lab('F','2,x')}});
+    if (show==='c') s += triC(lamp,{x:lamp.x,y:T1.y},T1,{n:{S:lab('F','1'),A:lab('F','1,y'),O:lab('F','1,x')}}) + triC(lamp,{x:lamp.x,y:T2.y},T2,{sym:'β',n:{S:lab('F','2'),A:lab('F','2,y'),O:lab('F','2,x')}});
     return svgWrap(s);
   };
   return o;
@@ -1173,6 +1190,7 @@ function genMuur(not){
   }
   o.vals = {z:[fz,'N'], k:[v==='h'?rs(fk):fk,'N'], st:[fst,'N'], kx:[fst,'N'], ky:[fz,'N']};
   o.known = {Fk:['z'], Fst:['z'], h:['z','k']}[v]; o.ak = {Fk:['k'], Fst:['st'], h:[]}[v];
+  o.capC = '<b>Gespiegelde krachten.</b> Het eindpunt van de stang is in evenwicht. De verticale component van de kabelkracht is daarom de gespiegelde F<sub>z</sub> (even groot, omhoog). De horizontale component is de gespiegelde F<sub>st</sub>.<br>';
   o.hint = 'Eerst de hoek uit de afstanden: tan α = h / b. Dan het eindpunt: verticaal moet de kabel het bord dragen (F<sub>k</sub> · sin α = F<sub>z</sub>), horizontaal duwt de stang even hard terug als de kabel trekt (F<sub>st</sub> = F<sub>k</sub> · cos α).';
   o.insight = 'Hoe lager de kabel aan de muur zit, hoe kleiner α en hoe groter de krachten in kabel én stang. Daarom zie je bij zware borden de kabel vaak hoog aan de gevel.';
   o.draw = show => {
@@ -1190,8 +1208,8 @@ function genMuur(not){
     if (show){
       const X = mv(E,dir(180),fst*k), Y = mv(E,dir(90),fz*k);
       s += line(X,Tk,'#9aa',1.5,'3 4') + line(Y,Tk,'#9aa',1.5,'3 4');
-      s += arrow(E,X,C.comp,{dash:true}) + txt(E.x-40,E.y+16,FV(o,show,'kx',lab('F','k,x')),C.comp,13,'end');
-      s += arrow(E,Y,C.comp,{dash:true}) + txt(E.x+4,Y.y-12,FV(o,show,'ky',lab('F','k,y')),C.comp,13,'start');
+      s += arrow(E,X,C.comp,{dash:true}) + txt(E.x-40,E.y+16,show==='c' ? lab('F','k,x')+' = '+lab('F','st') : FV(o,show,'kx',lab('F','k,x')),C.comp,13,'end');
+      s += arrow(E,Y,C.comp,{dash:true}) + txt(E.x+4,Y.y-12,show==='c' ? lab('F','k,y')+' = '+lab('F','z') : FV(o,show,'ky',lab('F','k,y')),C.comp,13,'start');
     }
     { const M = mv(E,dir(180-a),fk*k*0.55); s += arrow(E,Tk,C.s,{w:3.5}) + txt(M.x+sin(a)*12,M.y-cos(a)*12-4,FV(o,show,'k',lab('F','k')),C.s,13,'start'); }
     if (v==='Fst' || show===true || show==='c') s += arrow(E,Ts,C.t,{}) + txt(Ts.x,E.y+14,FV(o,show,'st',lab('F','st')),C.t,13,'end');
