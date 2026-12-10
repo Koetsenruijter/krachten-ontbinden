@@ -57,7 +57,7 @@ Elke situatie heeft meerdere vraagvarianten (component, hoek of kracht gevraagd)
 
 ## Notatie
 
-F<sub>z</sub> (zwaartekracht), F<sub>s</sub> (spankracht), F<sub>n</sub> (normaalkracht), F<sub>w</sub> (wrijvingskracht), F<sub>res</sub>, F<sub>mpz</sub>, F<sub>el</sub>, F<sub>L</sub>. Gebruikt worden g = 9,81 N/kg en de BINAS-waarden voor AE, lichtjaar, elementaire lading en de massa's van proton en elektron.
+F<sub>z</sub> (zwaartekracht), F<sub>s</sub> (spankracht), F<sub>n</sub> (normaalkracht), F<sub>w</sub> (wrijvingskracht), F<sub>res</sub>, F<sub>mpz</sub>, F<sub>el</sub>, F<sub>L</sub>. 
 
 ## Aanpassen
 
